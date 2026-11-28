@@ -9,9 +9,9 @@ import org.json.JSONObject;
 /**
  * Mutable state for one measurement session; access is serialized by {@link NoiseMonitorService}.
  *
- * <p>Only finite levels contribute to acoustic statistics. Completed second buckets and closed events
- * are detached into {@link SessionStore.Save} snapshots, while the current bucket and open event are
- * repeatedly copied so idempotent database writes can refresh their duration and peak.
+ * <p>Only finite levels contribute to acoustic statistics. Pending rows remain queued until their
+ * exact snapshot commits. Current buckets and open events are copied repeatedly so idempotent writes
+ * can refresh their duration and peak without duplicating completed history.
  */
 final class Measurement {
     static final class Bucket {
@@ -34,6 +34,14 @@ final class Measurement {
         }
     }
 
+    /** Exact snapshot of completed rows; newer rows are deliberately excluded from acknowledgement. */
+    record Pending(List<Bucket> buckets, List<LimitDetector.Event> events) {
+        Pending {
+            buckets = new ArrayList<>(buckets);
+            events = new ArrayList<>(events);
+        }
+    }
+
     final String id = UUID.randomUUID().toString();
     final long started;
     final MonitorOptions options;
@@ -47,6 +55,7 @@ final class Measurement {
     private int rollingIndex, rollingCount;
     Bucket bucket;
     String source = "";
+    int route = -1;
 
     Measurement(long started, MonitorOptions options) {
         this.started = started;
@@ -84,10 +93,43 @@ final class Measurement {
         return step.raisedAlarm();
     }
 
+    /** Ends an invalid-input segment without cancelling an already-triggered visual hold. */
     void gap() {
+        accept(detector.invalidate());
+        clearInput();
+    }
+
+    /** Ends an explicit pause/stop/reset segment and clears its held visual state. */
+    void interrupt() {
         accept(detector.interrupt());
+        clearInput();
+    }
+
+    private void clearInput() {
         current = null;
         rollingCount = rollingIndex = 0;
+    }
+
+    Pending pending() { return new Pending(pendingBuckets, pendingEvents); }
+
+    void acknowledge(Pending committed) {
+        removeIdentity(pendingBuckets, committed.buckets());
+        removeIdentity(pendingEvents, committed.events());
+    }
+
+    private static <T> void removeIdentity(List<T> pending, List<T> committed) {
+        pending.removeIf(item -> {
+            for (T value : committed) if (item == value) return true;
+            return false;
+        });
+    }
+
+    int visual(String status, long now) {
+        return status.equals("running") || status.equals("muted") ? detector.visual(now) : 0;
+    }
+
+    static boolean routeChanged(int previous, int current) {
+        return previous != -1 && previous != current;
     }
 
     private void accept(LimitDetector.Event event) {
@@ -102,7 +144,7 @@ final class Measurement {
         JSObject data = new JSObject();
         data.put("status", status).put("message", error).put("source", source);
         data.put("current", status.equals("running") && current != null ? current : JSONObject.NULL);
-        data.put("severity", status.equals("running") ? detector.visual(now) : 0);
+        data.put("severity", visual(status, now));
         return data.put("started", started).put("measured", millis(frames)).put("over", millis(overFrames))
             .put("count", eventCount + (open != null ? 1 : 0)).put("maxAt", maxAt)
             .put("lastEvent", open == null ? lastEvent : open.time())

@@ -75,6 +75,10 @@ export class MonitorPage {
   get language() { return this.variables.language; }
   get config() { return this.monitor.settings; }
   get active() { return this.state.started > 0 || this.state.status === 'starting'; }
+  get finalizing() {
+    return this.state.status === 'stopping' || this.state.status === 'saving'
+      || (this.state.started > 0 && this.state.status === 'error');
+  }
   get thresholds() { return this.state.started ? this.state : this.config; }
   get viewStart() { return this.now - this.seconds * 1000; }
   get band() {
@@ -134,9 +138,12 @@ export class MonitorPage {
       if (!this.activeView) return;
       this.zone.run(() => {
         this.state = { ...idle, ...next };
-        if (next.status === 'error') this.message = next.message === 'route'
-          ? (this.zh ? '音频输入已切换，本段已保存。' : 'Audio input changed. This segment was saved.') : this.t.error;
-        if (next.message === 'storage') this.message = this.zh ? '手机存储写入失败，部分记录可能缺失。' : 'Storage write failed. Some history may be incomplete.';
+        if (next.message === 'route-empty') this.message = this.t.routeEmpty;
+        else if (next.message === 'stopped') this.message = this.t.sessionStopped;
+        else if (next.message === 'route') this.message = next.status === 'error' ? this.t.routeSaved : this.t.routeSaving;
+        else if (next.message === 'storage') this.message = this.t.storageFailed;
+        else if (next.message === 'saved') this.message = this.t.sessionSaved;
+        else if (next.status === 'error') this.message = this.t.error;
         if (redraw || change) {
           this.chartRead = now;
           this.now = now;

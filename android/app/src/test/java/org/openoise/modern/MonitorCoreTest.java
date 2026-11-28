@@ -68,6 +68,51 @@ public class MonitorCoreTest {
         assertNull(d.interrupt());
     }
 
+    @Test public void digitalGapKeepsHeldAlertUntilDeadline() {
+        MonitorOptions options = new MonitorOptions(50, 60, 0, 2000, 5000, 3, 350, 0, false, false, false, false);
+        Measurement measurement = new Measurement(1000, options);
+        assertTrue(measurement.add(1000, 1046, Math.pow(10, 7.2)));
+        measurement.gap();
+        assertEquals(2, measurement.visual("muted", 1093));
+        assertEquals(2, measurement.visual("muted", 3045));
+        assertEquals(0, measurement.visual("muted", 3046));
+        measurement.interrupt();
+        assertEquals(0, measurement.visual("running", 1093));
+    }
+
+    @Test public void commitAcknowledgesOnlyItsOwnPendingBatch() {
+        MonitorOptions options = new MonitorOptions(50, 60, 0, 2000, 5000, 3, 350, 0, false, false, false, false);
+        Measurement measurement = new Measurement(1000, options);
+        Measurement.Bucket first = new Measurement.Bucket(1);
+        LimitDetector.Event firstEvent = new LimitDetector.Event(1000, 46, 72, 2);
+        measurement.pendingBuckets.add(first);
+        measurement.pendingEvents.add(firstEvent);
+        Measurement.Pending committed = measurement.pending();
+
+        Measurement.Bucket newer = new Measurement.Bucket(2);
+        // Equal record values must not let an old commit acknowledge a different, newer instance.
+        LimitDetector.Event newerEvent = new LimitDetector.Event(1000, 46, 72, 2);
+        measurement.pendingBuckets.add(newer);
+        measurement.pendingEvents.add(newerEvent);
+        assertEquals(2, measurement.pendingBuckets.size());
+        assertEquals(2, measurement.pendingEvents.size());
+
+        measurement.acknowledge(committed);
+        assertSame(newer, measurement.pendingBuckets.get(0));
+        assertSame(newerEvent, measurement.pendingEvents.get(0));
+        assertEquals(1, measurement.pendingBuckets.size());
+        assertEquals(1, measurement.pendingEvents.size());
+        measurement.acknowledge(committed);
+        assertEquals(1, measurement.pendingBuckets.size());
+        assertEquals(1, measurement.pendingEvents.size());
+    }
+
+    @Test public void routeComparisonHandlesUnknownSameAndChangedIds() {
+        assertFalse(Measurement.routeChanged(-1, 7));
+        assertFalse(Measurement.routeChanged(7, 7));
+        assertTrue(Measurement.routeChanged(7, 8));
+    }
+
     private static short[] sine(int n, double frequency, double amplitude) {
         short[] samples = new short[n];
         for (int i = 0; i < samples.length; i++) samples[i] = (short) Math.round(amplitude * Math.sin(2 * Math.PI * frequency * i / 44100));

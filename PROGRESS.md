@@ -6,3 +6,4 @@
 | 实时与游戏模式 | 完成 Android 麦克风服务、短窗口分析、两级提醒和全屏界面 | `AcousticWindow.java`、`LimitDetector.java`、`NoiseMonitorService.java`、`src/app/pages/monitor/` |
 | 历史与导出 | 完成本地会话、事件和保峰曲线，支持按时间范围查询 | `SessionStore.java`、`Measurement.java`、`monitor.service.ts` |
 | 打包与验证 | 签名构建和验证命令见 README，实测范围见测试报告 | `scripts/build-android.ps1`、`TEST_REPORT.md` |
+| 可靠性修复 | 工作区已完成持久化批次确认、静音视觉保持和跨暂停路由比较；8 项核心 JVM 测试通过，集成与真机验证待做 | `NoiseMonitorService.java`、`SessionStore.java`、`Measurement.java`、`LimitDetector.java` |

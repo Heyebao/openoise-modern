@@ -61,12 +61,14 @@ final class SessionStore extends SQLiteOpenHelper {
         return db;
     }
 
-    record Save(String id, long ended, ContentValues summary, List<ContentValues> points, List<ContentValues> events) {}
+    record Save(String id, long ended, ContentValues summary, List<ContentValues> points,
+                List<ContentValues> events, Measurement.Pending pending) {}
 
-    // Capture and detach pending rows on the producer thread before handing disk work to the I/O executor.
-    // Current/open rows are copied again by later checkpoints. A Save is durable only after write() commits;
-    // enqueueing it, or clearing these producer lists, is not a user-visible save acknowledgement.
+    // Snapshot pending rows on the producer thread, but acknowledge them only after write() commits.
+    // Current/open rows are copied again by later checkpoints. Retrying a Save is safe because session,
+    // second and event start keys make the writes idempotent.
     static Save prepare(Measurement m, long ended, boolean interrupted) {
+        Measurement.Pending pending = m.pending();
         ContentValues summary = new ContentValues();
         summary.put("id", m.id);
         summary.put("started", m.started);
@@ -91,14 +93,12 @@ final class SessionStore extends SQLiteOpenHelper {
             summary.put("leq", AcousticWindow.level(m.energy / m.frames));
         }
         List<ContentValues> points = new ArrayList<>();
-        for (Measurement.Bucket bucket : m.pendingBuckets) points.add(point(m.id, bucket));
+        for (Measurement.Bucket bucket : pending.buckets()) points.add(point(m.id, bucket));
         if (m.bucket != null) points.add(point(m.id, m.bucket));
         List<ContentValues> events = new ArrayList<>();
-        for (LimitDetector.Event event : m.pendingEvents) events.add(event(m.id, event));
+        for (LimitDetector.Event event : pending.events()) events.add(event(m.id, event));
         if (open != null) events.add(event(m.id, open));
-        m.pendingBuckets.clear();
-        m.pendingEvents.clear();
-        return new Save(m.id, ended, summary, points, events);
+        return new Save(m.id, ended, summary, points, events, pending);
     }
 
     private static ContentValues point(String id, Measurement.Bucket b) {

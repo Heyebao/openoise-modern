@@ -42,7 +42,7 @@
             </div>
             <sound-chart [points]="points" [start]="viewStart" [end]="now" [alarm]="thresholds.alarm" [focus]="focus" [t]="t" />
           </section>
-          <div class="minor-row"><span>{{t.minimum}} <b>{{(state.min | number:'1.1-1') ?? '—'}} {{t.unit}}</b></span><span>{{t.over}} <b>{{(state.measured ? 100 * state.over / state.measured : 0) | number:'1.0-1'}}%</b></span><button type="button" class="text-action" [disabled]="!state.measured || busy" (click)="reset()">{{t.reset}}</button></div>
+          <div class="minor-row"><span>{{t.minimum}} <b>{{(state.min | number:'1.1-1') ?? '—'}} {{t.unit}}</b></span><span>{{t.over}} <b>{{(state.measured ? 100 * state.over / state.measured : 0) | number:'1.0-1'}}%</b></span><button type="button" class="text-action" [disabled]="!state.measured || busy || finalizing" (click)="reset()">{{t.reset}}</button></div>
           <p class="note">{{t.readoutHelp}}</p>
         } @else {
           <section class="game" [class]="config.style + ' ' + alertClass + ' band-' + band">
@@ -138,8 +138,8 @@
 <ng-template #runControls>
   <div class="run-controls">
     @if (active) {
-      <button type="button" class="primary" [disabled]="busy" (click)="command(monitor.plugin.stop)"><ion-icon name="stop-outline" />{{t.stop}}</button>
-      <button type="button" class="secondary run-alt" [disabled]="busy || state.status === 'starting'" (click)="command(state.status === 'paused' ? monitor.plugin.resume : monitor.plugin.pause)"><ion-icon [name]="state.status === 'paused' ? 'play-outline' : 'pause-outline'" />{{state.status === 'paused' ? t.resume : t.pause}}</button>
+      <button type="button" class="primary" [disabled]="busy || finalizing" (click)="command(monitor.plugin.stop)"><ion-icon name="stop-outline" />{{t.stop}}</button>
+      <button type="button" class="secondary run-alt" [disabled]="busy || finalizing || state.status === 'starting'" (click)="command(state.status === 'paused' ? monitor.plugin.resume : monitor.plugin.pause)"><ion-icon [name]="state.status === 'paused' ? 'play-outline' : 'pause-outline'" />{{state.status === 'paused' ? t.resume : t.pause}}</button>
     } @else {
       <button type="button" class="primary" [disabled]="busy || loading" (click)="start()"><ion-icon name="play-outline" />{{t.start}}</button>
     }

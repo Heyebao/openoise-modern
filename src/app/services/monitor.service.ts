@@ -50,7 +50,7 @@ interface Metrics {
 }
 
 export interface MonitorState extends Metrics {
-  status: 'idle' | 'starting' | 'running' | 'paused' | 'muted' | 'error';
+  status: 'idle' | 'starting' | 'running' | 'paused' | 'muted' | 'stopping' | 'saving' | 'error';
   current: number | null;
   severity: 0 | 1 | 2;
   message?: string;

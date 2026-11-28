@@ -3,9 +3,9 @@ package org.openoise.modern;
 /**
  * Stateful two-level detector fed by valid acoustic windows only.
  *
- * <p>Event activity, threshold re-arming and visual hold are related but distinct state. Input gaps
- * currently call {@link #interrupt()}, which closes the event and clears both the candidate and held
- * visual state. Timing values use the session timestamp base supplied by {@link Measurement}.
+ * <p>Event activity, threshold re-arming and visual hold are related but distinct state. Invalid input
+ * uses {@link #invalidate()} to close the event while retaining an existing hold. Explicit lifecycle
+ * interruptions use {@link #interrupt()} to clear both. Timing uses the session timestamp base.
  */
 final class LimitDetector {
     record Event(long time, long duration, double peak, int severity) {}
@@ -61,6 +61,7 @@ final class LimitDetector {
             if (belowSince >= 0 && end - belowSince >= release) return new Step(close(belowSince), false);
             peak = Math.max(peak, level);
             if (level >= warning) warningUntil = end + hold;
+            if (active == 2 && level >= alarm) alarmUntil = end + hold;
             if (alarmSince >= 0 && end - alarmSince >= delay) {
                 raisedAlarm = active < 2;
                 active = 2;
@@ -80,10 +81,14 @@ final class LimitDetector {
         return active == 0 ? null : new Event(began, Math.max(0, (belowSince >= 0 ? belowSince : lastEnd) - began), peak, active);
     }
 
-    Event interrupt() {
+    Event invalidate() { return reset(false); }
+
+    Event interrupt() { return reset(true); }
+
+    private Event reset(boolean clearVisual) {
         Event event = active == 0 ? null : close(belowSince >= 0 ? belowSince : lastEnd);
         warningSince = alarmSince = belowSince = alarmBelowSince = -1;
-        warningUntil = alarmUntil = 0;
+        if (clearVisual) warningUntil = alarmUntil = 0;
         return event;
     }
 
