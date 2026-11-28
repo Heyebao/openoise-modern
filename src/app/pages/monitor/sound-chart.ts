@@ -7,22 +7,28 @@ import { english } from './monitor-text';
   selector: 'sound-chart',
   imports: [DatePipe, DecimalPipe],
   template: `
-    <svg #plot viewBox="0 0 600 160" preserveAspectRatio="none" role="img" [attr.aria-label]="t.curveDetail"
-         (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp()"
-         (pointercancel)="pointerStart = null">
-      @for (tick of ticks; track tick) {
-        <line x1="32" x2="590" [attr.y1]="y(tick)" [attr.y2]="y(tick)" class="grid" />
-        <text x="0" [attr.y]="y(tick) + 4">{{tick}}</text>
-      }
-      <line x1="32" x2="590" [attr.y1]="y(alarm)" [attr.y2]="y(alarm)" class="threshold" />
-      <path [attr.d]="path" class="trace" />
-      <path [attr.d]="overPath" class="over" />
-      @if (peak) { <circle [attr.cx]="x(pointTime(peak))" [attr.cy]="y(peak.peak)" r="3.8" class="peak" /> }
-      @if (selected; as point) {
-        <line [attr.x1]="x(pointTime(point))" [attr.x2]="x(pointTime(point))" y1="9" y2="150" class="cursor" />
-        <circle [attr.cx]="x(pointTime(point))" [attr.cy]="y(point.peak)" r="5" class="peak" />
-      }
-    </svg>
+    <div class="chart-body">
+      <div class="levels" aria-hidden="true">
+        @for (tick of ticks; track tick) {
+          <span [style.top.%]="y(tick) * 100 / 160">{{tick}}</span>
+        }
+      </div>
+      <svg #plot viewBox="26 0 574 160" preserveAspectRatio="none" role="img" [attr.aria-label]="t.curveDetail"
+           (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp()"
+           (pointercancel)="pointerStart = null">
+        @for (tick of ticks; track tick) {
+          <line x1="32" x2="590" [attr.y1]="y(tick)" [attr.y2]="y(tick)" class="grid" />
+        }
+        <line x1="32" x2="590" [attr.y1]="y(alarm)" [attr.y2]="y(alarm)" class="threshold" />
+        <path [attr.d]="path" class="trace" />
+        <path [attr.d]="overPath" class="over" />
+        @if (peak) { <circle [attr.cx]="x(pointTime(peak))" [attr.cy]="y(peak.peak)" r="3.8" class="peak" /> }
+        @if (selected; as point) {
+          <line [attr.x1]="x(pointTime(point))" [attr.x2]="x(pointTime(point))" y1="9" y2="150" class="cursor" />
+          <circle [attr.cx]="x(pointTime(point))" [attr.cy]="y(point.peak)" r="5" class="peak" />
+        }
+      </svg>
+    </div>
     <div class="axis">
       <span>{{begin | date:'HH:mm:ss'}}</span>
       <span class="reading" aria-live="polite">@if (selected; as point) {
@@ -41,9 +47,26 @@ import { english } from './monitor-text';
   `,
   styles: `
     :host { display: block; }
+    .chart-body { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .4rem; }
+    .levels {
+      display: grid;
+      justify-items: end;
+      min-inline-size: 4ch;
+      color: var(--m-muted);
+      font-size: .75rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    /* Share one grid cell so labels determine the gutter width without changing plot height. */
+    .levels span {
+      grid-area: 1 / 1;
+      align-self: start;
+      position: relative;
+      transform: translateY(-50%);
+      white-space: nowrap;
+    }
     svg { display: block; width: 100%; height: 147px; touch-action: pan-y; }
     line, path { vector-effect: non-scaling-stroke; }
-    text { font-size: 13px; fill: var(--m-muted); }
     .grid { stroke: var(--m-line); }
     .threshold { stroke: var(--m-alarm); stroke-dasharray: 5 5; opacity: .8; }
     .trace, .over { fill: none; stroke: var(--m-accent); stroke-width: 2; }
@@ -146,8 +169,11 @@ export class SoundChart implements OnChanges {
   private publishView() { this.viewChanged.emit({ from: Math.floor(this.begin), to: Math.ceil(this.finish) }); }
 
   private pointerTime(event: PointerEvent) {
-    const rect = this.plot!.nativeElement.getBoundingClientRect();
-    return this.begin + ((event.clientX - rect.left) * 600 / rect.width - 32) * this.windowMs / 558;
+    const plot = this.plot!.nativeElement;
+    const { x, width } = plot.viewBox.baseVal;
+    const rect = plot.getBoundingClientRect();
+    const plotX = x + (event.clientX - rect.left) * width / rect.width;
+    return this.begin + (plotX - 32) * this.windowMs / 558;
   }
 
   private setWindow(begin: number, range: number) {

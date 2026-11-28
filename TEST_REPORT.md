@@ -1,5 +1,10 @@
 # 测试报告
 
+## 1.0.2 走势图刻度（2026-11-28）
+
+- Chromium 在 320、360 和 900 CSS 像素宽度下验证负数和三位数刻度。刻度保留正常字宽，与网格线对齐。测试数据点可正确点选。
+- Angular、Capacitor 同步、Android Release 和 9 项核心 JVM 测试通过。签名 APK 的包名为 `org.openoise.modern`，`versionCode` 为 3，v2/v3 签名证书与 1.0.1 一致。
+
 ## 1.0.1 签名与安装（2026-11-28）
 
 - 使用原签名构建 `OpeNoise-Modern-1.0.1.apk`。APK 清单中包名为 `org.openoise.modern`，版本号为 1.0.1，`versionCode` 为 2，最低 Android API 为 26。
