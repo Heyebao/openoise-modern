@@ -49,9 +49,16 @@ try {
     }
 
     $buildTools = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0'
-    $unsigned = Join-Path $root 'android/app/build/outputs/apk/release/app-release-unsigned.apk'
-    $release = Join-Path $root 'dist/OpeNoise-Modern-1.0.0.apk'
-    $aligned = Join-Path $root 'android/app/build/outputs/apk/release/app-release-aligned.apk'
+    $apkDirectory = 'android/app/build/outputs/apk/release'
+    $metadata = Get-Content -LiteralPath (Join-Path $apkDirectory 'output-metadata.json') -Raw | ConvertFrom-Json
+    $releaseApks = @($metadata.elements)
+    if ($releaseApks.Count -ne 1 -or !$releaseApks[0].versionName -or !$releaseApks[0].outputFile) {
+        throw 'Expected one versioned release APK in the Gradle output metadata.'
+    }
+    $apk = $releaseApks[0]
+    $unsigned = Join-Path $apkDirectory $apk.outputFile
+    $release = Join-Path 'dist' "OpeNoise-Modern-$($apk.versionName).apk"
+    $aligned = Join-Path $apkDirectory 'app-release-aligned.apk'
     New-Item -ItemType Directory -Path (Split-Path -Parent $release) -Force | Out-Null
     & (Join-Path $buildTools 'zipalign.exe') -f -p 4 $unsigned $aligned
     if ($LASTEXITCODE -ne 0) { throw 'APK alignment failed.' }

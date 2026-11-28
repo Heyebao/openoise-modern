@@ -1,11 +1,16 @@
 # 测试报告
 
+## 1.0.1 签名与安装（2026-11-28）
+
+- 使用原签名构建 `OpeNoise-Modern-1.0.1.apk`。APK 清单中包名为 `org.openoise.modern`，版本号为 1.0.1，`versionCode` 为 2，最低 Android API 为 26。
+- Android 35 模拟器从同签名的 1.0.0 覆盖安装到 1.0.1，启动通过。签名证书 SHA-256 与 1.0.0 基线一致，v2 和 v3 验签通过。
+
 ## 本轮可靠性修复回归（2026-11-28）
 
 - `npm run build -- --progress=false`：通过，保留上游 Stencil 和 CommonJS 警告。
 - `npx --no-install cap sync android`：通过。
 - `:app:testDebugUnitTest`：通过；`MonitorCoreTest` 为 **9 项，0 失败**。
-- `:app:assembleRelease`：通过，包含 Release lint vital；本次未重新签名或上传 APK。
+- `:app:assembleRelease`：通过，包含 Release lint vital；后续 1.0.1 签名和覆盖安装结果见上节。
 - 新增纯 JVM 回归：数字静音后视觉保持至期限、提交确认按对象身份只删除对应 pending 批次（含同值不同 Event 实例）且保留新数据、输入路由 ID/类型/AudioSource 比较，以及 Reset 前、跨 Reset 和畸形窗口拒绝。
 - `:app:assembleDebug`：通过。使用 Android 35 独立模拟器，关闭 Wi-Fi 与移动数据，安装本次调试 APK。
 - 模拟器确认非空会话显示已保存并写入历史。开启系统麦克风隐私开关后，静音空会话显示没有可保存的有效会话，历史行数不变，暂停、继续和重新启动均通过。
@@ -40,4 +45,4 @@
 
 尚缺实体安卓设备测量、HyperOS 真机兼容性、30 分钟至 8 小时续航与温升验证。模拟器读数反映注入的合成信号。
 
-1.0.0 基线最终 APK 的 SHA-256 为 `4E64E942DA71D2172D76B3D6AB41270C5E86647CE993C9070EAC8C2ABC214944`。该哈希不适用于当前工作区修复后重新生成的 APK。
+1.0.0 基线最终 APK 的 SHA-256 为 `4E64E942DA71D2172D76B3D6AB41270C5E86647CE993C9070EAC8C2ABC214944`。各发行包的 SHA-256 以对应 GitHub Release 为准。

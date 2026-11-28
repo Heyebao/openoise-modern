@@ -49,7 +49,7 @@ android/gradlew.bat -p android :app:testDebugUnitTest --console=plain
 ./scripts/build-android.ps1 -Sign
 ```
 
-脚本会依次执行 Angular 生产构建、Capacitor 同步、Android 单元测试、Release 编译；指定 `-Sign` 后还会执行 zipalign、签名和签名校验。输出位于 `dist/OpeNoise-Modern-1.0.0.apk`，该目录不纳入 Git。
+脚本会依次执行 Angular 生产构建、Capacitor 同步、Android 单元测试、Release 编译；指定 `-Sign` 后还会执行 zipalign、签名和签名校验。输出位于 `dist/OpeNoise-Modern-<版本>.apk`，该目录不纳入 Git。
 
 ## 4. 签名与发布安全
 
