@@ -1,5 +1,12 @@
 package org.openoise.modern;
 
+/**
+ * Stateful two-level detector fed by valid acoustic windows only.
+ *
+ * <p>Event activity, threshold re-arming and visual hold are related but distinct state. Input gaps
+ * currently call {@link #interrupt()}, which closes the event and clears both the candidate and held
+ * visual state. Timing values use the session timestamp base supplied by {@link Measurement}.
+ */
 final class LimitDetector {
     record Event(long time, long duration, double peak, int severity) {}
     record Step(Event finished, boolean raisedAlarm) {}

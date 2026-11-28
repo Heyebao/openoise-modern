@@ -104,6 +104,10 @@ interface MonitorPlugin {
 
 const monitor = registerPlugin<MonitorPlugin>('NoiseMonitor');
 
+/**
+ * Typed facade over the native monitor. PCM and capture lifetimes stay in Android; this service only
+ * transports snapshots, persists display preferences and exports already-aggregated session data.
+ */
 @Injectable({ providedIn: 'root' })
 export class MonitorService {
   readonly native = Capacitor.getPlatform() === 'android';

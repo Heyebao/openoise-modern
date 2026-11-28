@@ -36,6 +36,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
+/**
+ * Owns the foreground microphone session and serializes Android callbacks with audio-window delivery.
+ *
+ * <p>One audio executor owns recorder acquisition and cleanup. {@link #generation} invalidates stale
+ * capture tasks during pause, resume and stop. SQLite work runs on a separate single-writer executor:
+ * scheduling a checkpoint is therefore not an acknowledgement that the transaction has committed.
+ */
 public class NoiseMonitorService extends Service {
     static final String START = "monitor.start", STOP = "monitor.stop", PAUSE = "monitor.pause", RESUME = "monitor.resume";
     private static final int SERVICE_NOTIFICATION = 801, ALERT_NOTIFICATION = 802;
@@ -147,6 +154,7 @@ public class NoiseMonitorService extends Service {
         super.onDestroy();
     }
 
+    // Wall-clock timestamps follow elapsedRealtime between anchors, so clock adjustments do not alter durations.
     private long now() { return anchorWall + SystemClock.elapsedRealtime() - anchorElapsed; }
 
     private synchronized JSObject state() {
@@ -189,6 +197,8 @@ public class NoiseMonitorService extends Service {
     }
 
     private void stopAudio() {
+        // Invalidate first so a recorder that is still opening cannot join this capture generation.
+        // The capture task releases the recorder, effects and WakeLock in its audio-thread finally block.
         generation++;
         AudioRecord active = recorder;
         if (active != null) {
@@ -343,6 +353,8 @@ public class NoiseMonitorService extends Service {
     }
 
     private void checkpoint(long ended, boolean interrupted) {
+        // Snapshot while holding the service lock, then preserve checkpoint order on the single store writer.
+        // Completion is asynchronous; stop/route UI must not infer a successful commit from this call returning.
         lastSave = now();
         SessionStore.Save save = SessionStore.prepare(measurement, ended, interrupted);
         store.io.execute(() -> {

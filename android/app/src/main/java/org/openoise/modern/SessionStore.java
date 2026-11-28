@@ -12,6 +12,13 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/**
+ * Application-private, single-writer session database.
+ *
+ * <p>{@link #prepare} runs under the service's producer lock and creates detached snapshots. Reads
+ * and {@link #write} run on {@link #io}, preserving checkpoint order and keeping disk work off the
+ * real-time audio thread. Primary keys make repeated bucket and event snapshots idempotent.
+ */
 final class SessionStore extends SQLiteOpenHelper {
     private static SessionStore instance;
     final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -46,6 +53,7 @@ final class SessionStore extends SQLiteOpenHelper {
     private SQLiteDatabase database() {
         SQLiteDatabase db = getWritableDatabase();
         if (!recovered) {
+            // An open row survived without a final commit. Preserve its committed watermark, not restart time.
             db.execSQL("UPDATE sessions SET ended = latest, interrupted = 1, status = 'ended' WHERE ended = 0");
             db.execSQL("DELETE FROM sessions WHERE measured = 0 AND status = 'ended'");
             recovered = true;
@@ -55,7 +63,9 @@ final class SessionStore extends SQLiteOpenHelper {
 
     record Save(String id, long ended, ContentValues summary, List<ContentValues> points, List<ContentValues> events) {}
 
-    // Capture everything on the producer thread before handing the disk work to the I/O executor.
+    // Capture and detach pending rows on the producer thread before handing disk work to the I/O executor.
+    // Current/open rows are copied again by later checkpoints. A Save is durable only after write() commits;
+    // enqueueing it, or clearing these producer lists, is not a user-visible save acknowledgement.
     static Save prepare(Measurement m, long ended, boolean interrupted) {
         ContentValues summary = new ContentValues();
         summary.put("id", m.id);

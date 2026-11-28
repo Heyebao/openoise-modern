@@ -6,6 +6,13 @@ import java.util.List;
 import java.util.UUID;
 import org.json.JSONObject;
 
+/**
+ * Mutable state for one measurement session; access is serialized by {@link NoiseMonitorService}.
+ *
+ * <p>Only finite levels contribute to acoustic statistics. Completed second buckets and closed events
+ * are detached into {@link SessionStore.Save} snapshots, while the current bucket and open event are
+ * repeatedly copied so idempotent database writes can refresh their duration and peak.
+ */
 final class Measurement {
     static final class Bucket {
         final long second;
