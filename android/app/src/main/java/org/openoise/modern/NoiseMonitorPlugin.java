@@ -27,7 +27,7 @@ public class NoiseMonitorPlugin extends Plugin {
     @PluginMethod public void start(PluginCall call) {
         try { MonitorOptions.from(call.getData()); }
         catch (IllegalArgumentException error) { call.reject("Invalid monitor settings", "settings"); return; }
-        if (NoiseMonitorService.active()) { call.resolve(); return; }
+        if (resolveActive(call)) return;
         if (getPermissionState("microphone") != PermissionState.GRANTED) {
             requestPermissionForAlias("microphone", call, "microphoneResult");
         } else microphoneResult(call);
@@ -43,15 +43,17 @@ public class NoiseMonitorPlugin extends Plugin {
     }
 
     @PermissionCallback private void notificationsResult(PluginCall call) {
-        if (NoiseMonitorService.active()) { call.resolve(); return; }
-        NoiseMonitorService.starting();
-        try {
-            ContextCompat.startForegroundService(getContext(), intent(NoiseMonitorService.START).putExtra("options", call.getData().toString()));
-            call.resolve();
-        } catch (RuntimeException error) {
-            NoiseMonitorService.startFailed("start");
-            call.reject("Could not start microphone service", "start", error);
-        }
+        getActivity().runOnUiThread(() -> {
+            if (resolveActive(call)) return;
+            NoiseMonitorService.starting();
+            try {
+                ContextCompat.startForegroundService(getContext(), intent(NoiseMonitorService.START).putExtra("options", call.getData().toString()));
+                call.resolve();
+            } catch (RuntimeException error) {
+                NoiseMonitorService.startFailed("start");
+                call.reject("Could not start microphone service", "start", error);
+            }
+        });
     }
 
     @PluginMethod public void state(PluginCall call) { call.resolve(NoiseMonitorService.snapshot()); }
@@ -147,10 +149,23 @@ public class NoiseMonitorPlugin extends Plugin {
     private void control(PluginCall call, String action) {
         getActivity().runOnUiThread(() -> {
             try {
-                if (!NoiseMonitorService.dispatch(action) && NoiseMonitorService.active()) getContext().startService(intent(action));
+                if (!NoiseMonitorService.dispatch(action)
+                    && NoiseMonitorService.startGate() == NoiseMonitorService.StartGate.STARTING) {
+                    getContext().startService(intent(action));
+                }
                 call.resolve();
             } catch (RuntimeException error) { call.reject("Could not control monitor", error); }
         });
+    }
+
+    private boolean resolveActive(PluginCall call) {
+        switch (NoiseMonitorService.startGate()) {
+            case AVAILABLE -> { return false; }
+            case STOPPING -> call.reject("Previous monitor is still finalizing", "stopping");
+            case CLEANUP -> call.reject("Microphone cleanup is still pending", "cleanup");
+            case STARTING, ACTIVE -> call.resolve();
+        }
+        return true;
     }
 
     private Intent intent(String action) { return new Intent(getContext(), NoiseMonitorService.class).setAction(action); }

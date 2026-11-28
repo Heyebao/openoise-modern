@@ -107,10 +107,20 @@ public class MonitorCoreTest {
         assertEquals(1, measurement.pendingEvents.size());
     }
 
-    @Test public void routeComparisonHandlesUnknownSameAndChangedIds() {
-        assertFalse(Measurement.routeChanged(-1, 7));
-        assertFalse(Measurement.routeChanged(7, 7));
-        assertTrue(Measurement.routeChanged(7, 8));
+    @Test public void inputComparisonChecksRouteTypeAndAudioSource() {
+        assertFalse(Measurement.inputChanged(-1, 7, -1, 1, -1, 1));
+        assertFalse(Measurement.inputChanged(7, 7, 1, 1, 1, 1));
+        assertTrue(Measurement.inputChanged(7, 8, 1, 1, 1, 1));
+        assertTrue(Measurement.inputChanged(7, 7, 1, 2, 1, 1));
+        assertTrue(Measurement.inputChanged(7, 7, 1, 1, 1, 2));
+    }
+
+    @Test public void resetRejectsPreBoundaryAndMalformedWindows() {
+        assertFalse(Measurement.windowInside(1060, 1000, 1046));
+        assertFalse(Measurement.windowInside(1060, 1000, 1100));
+        assertFalse(Measurement.windowInside(1060, 1060, 1060));
+        assertTrue(Measurement.windowInside(1060, 1060, 1106));
+        assertTrue(Measurement.windowInside(1060, 1070, 1100));
     }
 
     private static short[] sine(int n, double frequency, double amplitude) {

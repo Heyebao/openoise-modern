@@ -18,7 +18,9 @@ import android.media.audiofx.AudioEffect;
 import android.media.audiofx.AutomaticGainControl;
 import android.media.audiofx.NoiseSuppressor;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
@@ -37,7 +39,6 @@ import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
 
 /**
@@ -50,10 +51,12 @@ import org.json.JSONObject;
 public class NoiseMonitorService extends Service {
     static final String START = "monitor.start", STOP = "monitor.stop", PAUSE = "monitor.pause", RESUME = "monitor.resume";
     private static final int SERVICE_NOTIFICATION = 801, ALERT_NOTIFICATION = 802;
+    private static final long CLEANUP_TIMEOUT_MS = 1500;
     private static final String STATUS_CHANNEL = "monitor-status", ALERT_CHANNEL = "monitor-alerts";
     private static volatile NoiseMonitorService service;
     private static volatile boolean startPending;
     private static volatile JSObject last = idle("idle", "");
+    private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService audio = Executors.newSingleThreadExecutor();
     private final ArrayDeque<Measurement.Bucket> curve = new ArrayDeque<>();
     private final Map<String, SessionStore.Save> retrySaves = new LinkedHashMap<>();
@@ -63,13 +66,29 @@ public class NoiseMonitorService extends Service {
     private Measurement measurement;
     private SessionStore store;
     private long anchorWall, anchorElapsed, lastSave, lastNotification, lastAlert = Long.MIN_VALUE / 2;
-    private boolean closing, storageError;
-    private String status = "idle", closingError = "";
+    private volatile boolean closing;
+    private boolean storageError, checkpointDirty, cleanupTimedOut, destroyed, stopRequested;
+    private int storeTasks;
+    private String status = "idle", closingError = "", finalSaveResult;
+
+    enum StartGate { AVAILABLE, STARTING, ACTIVE, STOPPING, CLEANUP }
 
     static void starting() { startPending = true; last = idle("starting", ""); }
     static void startFailed(String error) { startPending = false; last = idle("error", error); }
-    static boolean active() { return startPending || (service != null && service.hasSession()); }
-    private synchronized boolean hasSession() { return measurement != null; }
+    static StartGate startGate() {
+        while (true) {
+            NoiseMonitorService instance = service;
+            if (instance == null) return startPending ? StartGate.STARTING : StartGate.AVAILABLE;
+            synchronized (instance) {
+                if (service != instance) continue;
+                if (instance.closing) {
+                    return instance.captureDone.getCount() > 0 ? StartGate.CLEANUP : StartGate.STOPPING;
+                }
+                if (startPending) return StartGate.STARTING;
+                return instance.measurement == null ? StartGate.AVAILABLE : StartGate.ACTIVE;
+            }
+        }
+    }
 
     static JSObject snapshot() {
         NoiseMonitorService instance = service;
@@ -110,10 +129,8 @@ public class NoiseMonitorService extends Service {
             handleControl(intent.getAction());
             return START_NOT_STICKY;
         }
-        if (closing) {
-            startFailed("start");
-            stopSelf(startId);
-        } else if (measurement == null) {
+        if (closing) return START_NOT_STICKY;
+        if (measurement == null) {
             try {
                 MonitorOptions options = MonitorOptions.from(new JSONObject(intent.getStringExtra("options")));
                 measurement = new Measurement(now(), options);
@@ -154,11 +171,11 @@ public class NoiseMonitorService extends Service {
     @Override public IBinder onBind(Intent intent) { return null; }
 
     @Override public synchronized void onDestroy() {
+        destroyed = true;
         if (!closing && measurement != null) finish("", true);
         audio.shutdown();
-        // Keep the global ownership guard until a final save has also finished. Otherwise a new capture
-        // could start while the destroyed instance still owns audio or can overwrite its starting state.
-        if (service == this && (!closing || measurement == null)) service = null;
+        if (service == this && measurement == null) service = null;
+        else updateStopProgress(false);
         super.onDestroy();
     }
 
@@ -172,16 +189,22 @@ public class NoiseMonitorService extends Service {
 
     private synchronized void split() {
         if (measurement == null || closing || measurement.frames == 0) return;
+        boolean paused = status.equals("paused");
+        // Invalidate the capture generation so a window read before reset cannot enter the new session.
+        stopAudio();
         measurement.interrupt();
         checkpoint(now(), false);
         String source = measurement.source;
-        int route = measurement.route;
+        int route = measurement.route, routeType = measurement.routeType, audioSource = measurement.audioSource;
         measurement = new Measurement(now(), measurement.options);
         measurement.source = source;
         measurement.route = route;
+        measurement.routeType = routeType;
+        measurement.audioSource = audioSource;
         curve.clear();
         lastSave = 0;
         lastAlert = Long.MIN_VALUE / 2;
+        if (!paused) startAudio();
     }
 
     private synchronized void finish(String error, boolean interrupted) {
@@ -194,8 +217,11 @@ public class NoiseMonitorService extends Service {
             measurement.interrupt();
             status = "stopping";
             last = measurement.state(status, error, now());
-            checkpoint(now(), interrupted, stopped);
-            updateNotification();
+            if (!destroyed) updateNotification();
+            // Older checkpoints can block the I/O executor. Track cleanup on the main thread.
+            if (stopped.getCount() == 0) main.post(() -> updateStopProgress(false));
+            else main.postDelayed(() -> updateStopProgress(true), CLEANUP_TIMEOUT_MS);
+            checkpoint(now(), interrupted, true);
         } else {
             last = idle(error.isEmpty() ? "idle" : "error", error);
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -209,9 +235,11 @@ public class NoiseMonitorService extends Service {
         int revision = ++generation;
         MonitorOptions options = measurement.options;
         int previousRoute = measurement.route;
+        int previousRouteType = measurement.routeType;
+        int previousAudioSource = measurement.audioSource;
         CountDownLatch done = new CountDownLatch(1);
         captureDone = done;
-        audio.execute(() -> capture(revision, options, previousRoute, done));
+        audio.execute(() -> capture(revision, options, previousRoute, previousRouteType, previousAudioSource, done));
     }
 
     private CountDownLatch stopAudio() {
@@ -221,12 +249,14 @@ public class NoiseMonitorService extends Service {
         CountDownLatch done = captureDone;
         AudioRecord active = recorder;
         if (active != null) {
-            try { active.stop(); } catch (IllegalStateException ignored) { }
+            try { active.stop(); }
+            catch (RuntimeException error) { Log.w("NoiseMonitor", "Could not stop AudioRecord", error); }
         }
         return done;
     }
 
-    private void capture(int revision, MonitorOptions options, int previousRoute, CountDownLatch done) {
+    private void capture(int revision, MonitorOptions options, int previousRoute, int previousRouteType,
+                         int previousAudioSource, CountDownLatch done) {
         AudioRecord input = null;
         AudioEffect[] effects = new AudioEffect[0];
         PowerManager.WakeLock cpu = null;
@@ -242,8 +272,8 @@ public class NoiseMonitorService extends Service {
             int source = raw ? MediaRecorder.AudioSource.UNPROCESSED : MediaRecorder.AudioSource.VOICE_RECOGNITION;
             input = openRecorder(source, manager);
             if (input == null && raw) {
-                raw = false;
-                input = openRecorder(MediaRecorder.AudioSource.VOICE_RECOGNITION, manager);
+                source = MediaRecorder.AudioSource.VOICE_RECOGNITION;
+                input = openRecorder(source, manager);
             }
             if (input == null) throw new IllegalStateException("AudioRecord unavailable");
             effects = disableEffects(input.getAudioSessionId());
@@ -255,8 +285,10 @@ public class NoiseMonitorService extends Service {
             }
             long frameOffset = 0;
             long segmentStart = now();
-            int route = previousRoute, frame = 0, zeroFrames = 0;
+            int route = previousRoute, routeKind = previousRouteType, audioSource = previousAudioSource;
+            int frame = 0, zeroFrames = 0, unknownRouteFrames = 0;
             boolean silenced = false;
+            boolean needsRoute = route != -1 || routeKind != -1 || audioSource != -1;
             while (generation == revision) {
                 int filled = 0;
                 while (filled < samples.length && generation == revision) {
@@ -273,18 +305,39 @@ public class NoiseMonitorService extends Service {
                         silenced = configuration != null && configuration.isClientSilenced();
                     }
                     AudioDeviceInfo device = input.getRoutedDevice();
-                    if (device != null) {
-                        if (Measurement.routeChanged(route, device.getId())) {
+                    if (device == null) {
+                        if (route != -1 || routeKind != -1 || audioSource != -1) {
+                            needsRoute = true;
+                            unknownRouteFrames += 4;
+                            // Never mix unconfirmed samples into a known input segment.
+                            if (unknownRouteFrames >= 44) {
+                                synchronized (this) { if (generation == revision) finish("route", true); }
+                                break;
+                            }
+                        }
+                    } else {
+                        if (Measurement.inputChanged(route, device.getId(), routeKind, device.getType(), audioSource, source)) {
                             synchronized (this) { if (generation == revision) finish("route", true); }
                             break;
                         }
                         route = device.getId();
+                        routeKind = device.getType();
+                        audioSource = source;
+                        unknownRouteFrames = 0;
+                        needsRoute = false;
                         synchronized (this) {
                             if (generation != revision) break;
                             measurement.route = route;
-                            measurement.source = (raw ? "unprocessed" : "voice-recognition") + "/" + routeType(device.getType());
+                            measurement.routeType = routeKind;
+                            measurement.audioSource = audioSource;
+                            measurement.source = (source == MediaRecorder.AudioSource.UNPROCESSED
+                                ? "unprocessed" : "voice-recognition") + "/" + routeType(device.getType());
                         }
                     }
+                }
+                if (needsRoute) {
+                    onWindow(revision, frameStart, frameEnd, 0, false);
+                    continue;
                 }
                 double power = silenced ? 0 : window.energy(samples);
                 zeroFrames = power == 0 ? zeroFrames + 1 : 0;
@@ -305,14 +358,15 @@ public class NoiseMonitorService extends Service {
             try {
                 synchronized (this) {
                     if (recorder == input) recorder = null;
-                    if (input != null) {
-                        try { input.release(); } catch (RuntimeException ignored) { }
-                    }
+                }
+                if (input != null) {
+                    try { input.release(); }
+                    catch (RuntimeException error) { Log.w("NoiseMonitor", "Could not release AudioRecord", error); }
                 }
                 if (cpu != null && cpu.isHeld()) cpu.release();
             } finally {
-                // Even initialization or cleanup failures must release the stop waiter.
                 done.countDown();
+                if (closing) main.post(() -> updateStopProgress(false));
             }
         }
     }
@@ -367,7 +421,7 @@ public class NoiseMonitorService extends Service {
     }
 
     private synchronized void onWindow(int revision, long start, long end, double power, boolean muted) {
-        if (generation != revision || closing) return;
+        if (generation != revision || closing || !Measurement.windowInside(measurement.started, start, end)) return;
         if (power <= 0) {
             // Drop digital silence immediately, then report a muted microphone once silence persists.
             measurement.gap();
@@ -380,7 +434,7 @@ public class NoiseMonitorService extends Service {
         }
         status = "running";
         Measurement.Bucket previous = measurement.bucket;
-        if (measurement.add(Math.max(start, measurement.started), end, power)) alert();
+        if (measurement.add(start, end, power)) alert();
         if (previous != null && previous != measurement.bucket) {
             curve.addLast(previous);
             while (!curve.isEmpty() && curve.getFirst().end < end - 3_605_000) curve.removeFirst();
@@ -390,48 +444,54 @@ public class NoiseMonitorService extends Service {
         if (now() - lastNotification >= 2000) updateNotification();
     }
 
-    private void checkpoint(long ended, boolean interrupted) { checkpoint(ended, interrupted, null); }
+    private void checkpoint(long ended, boolean interrupted) { checkpoint(ended, interrupted, false); }
 
-    private void checkpoint(long ended, boolean interrupted, CountDownLatch stopped) {
-        // Snapshot under the service lock. A final stop waits briefly for audio cleanup on the I/O thread,
-        // never the other way around: a blocked database cannot keep the microphone open.
+    private void checkpoint(long ended, boolean interrupted, boolean finalStop) {
         lastSave = now();
+        if (ended == 0 && storeTasks > 0) {
+            // Coalesce routine checkpoints while I/O is blocked instead of copying overlapping snapshots.
+            checkpointDirty = true;
+            return;
+        }
         SessionStore.Save save = SessionStore.prepare(measurement, ended, interrupted);
+        storeTasks++;
         store.io.execute(() -> {
-            boolean releaseFailed = !awaitStopped(stopped);
-            if (stopped != null) {
-                synchronized (this) {
-                    status = releaseFailed ? "error" : "saving";
-                    last = measurement.state(status, releaseFailed ? "microphone" : closingError, now());
-                }
-                updateNotification();
-            }
-            List<SessionStore.Save> retries;
-            synchronized (this) { retries = new ArrayList<>(retrySaves.values()); }
-            for (SessionStore.Save retry : retries) {
-                if (retry.id().equals(save.id())) {
-                    // The new snapshot contains every unacknowledged row from this same session.
-                    synchronized (this) { retrySaves.remove(retry.id()); }
-                } else writeSave(retry);
-            }
-            writeSave(save);
-            synchronized (this) {
-                storageError = !retrySaves.isEmpty();
-                if (stopped != null) {
-                    if (storageError) last = idle("error", "storage");
-                    else {
-                        String error = releaseFailed ? "microphone" : closingError;
-                        boolean empty = save.summary().getAsLong("measured") == 0;
-                        if (error.isEmpty() && empty) last = idle("idle", "stopped");
-                        else if (error.equals("route") && empty) last = idle("error", "route-empty");
-                        else last = idle(error.isEmpty() ? "idle" : "error", error.isEmpty() ? "saved" : error);
-                    }
-                    if (service == this) service = null;
-                    stopForeground(STOP_FOREGROUND_REMOVE);
-                    stopSelf();
-                }
-            }
+            try { runCheckpoint(save, finalStop); }
+            finally { checkpointFinished(); }
         });
+    }
+
+    private void runCheckpoint(SessionStore.Save save, boolean finalStop) {
+        List<SessionStore.Save> retries;
+        synchronized (this) { retries = new ArrayList<>(retrySaves.values()); }
+        for (SessionStore.Save retry : retries) {
+            if (retry.id().equals(save.id())) {
+                // The new snapshot contains every unacknowledged row from this same session.
+                synchronized (this) { retrySaves.remove(retry.id()); }
+            } else writeSave(retry);
+        }
+        writeSave(save);
+        synchronized (this) {
+            storageError = !retrySaves.isEmpty();
+            if (finalStop) {
+                boolean empty = save.summary().getAsLong("measured") == 0;
+                if (storageError) finalSaveResult = "storage";
+                else if (closingError.isEmpty()) finalSaveResult = empty ? "stopped" : "saved";
+                else if (closingError.equals("route") && empty) finalSaveResult = "route-empty";
+                else finalSaveResult = closingError;
+                main.post(() -> updateStopProgress(false));
+            }
+        }
+    }
+
+    private void checkpointFinished() {
+        synchronized (this) {
+            storeTasks--;
+            if (storeTasks == 0 && checkpointDirty && !closing) {
+                checkpointDirty = false;
+                checkpoint(0, false);
+            }
+        }
     }
 
     private void writeSave(SessionStore.Save save) {
@@ -450,12 +510,30 @@ public class NoiseMonitorService extends Service {
         }
     }
 
-    private static boolean awaitStopped(CountDownLatch stopped) {
-        if (stopped == null) return true;
-        try { return stopped.await(1500, TimeUnit.MILLISECONDS); }
-        catch (InterruptedException error) {
-            Thread.currentThread().interrupt();
-            return false;
+    private synchronized void updateStopProgress(boolean deadlineReached) {
+        if (!closing || measurement == null || service != this) return;
+        boolean cleanupPending = captureDone.getCount() > 0;
+        if (cleanupPending && deadlineReached) cleanupTimedOut = true;
+        if (cleanupPending && !cleanupTimedOut) return;
+
+        if (finalSaveResult == null) {
+            status = "saving";
+            last = measurement.state(status, cleanupPending ? "cleanup-saving" : closingError, now());
+            if (!destroyed) updateNotification();
+            return;
+        }
+
+        String finalStatus = finalSaveResult.equals("saved") || finalSaveResult.equals("stopped") ? "idle" : "error";
+        last = cleanupPending
+            ? idle("error", finalSaveResult).put("cleanupPending", true)
+            : idle(finalStatus, finalSaveResult);
+        // Android must finish destroying this component before another start can reach it.
+        if (destroyed) {
+            if (!cleanupPending) service = null;
+        } else if (!stopRequested) {
+            stopRequested = true;
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            stopSelf();
         }
     }
 
@@ -514,7 +592,9 @@ public class NoiseMonitorService extends Service {
                 case "paused" -> zh ? "已暂停" : "Paused";
                 case "muted" -> zh ? "麦克风不可用" : "Microphone unavailable";
                 case "stopping" -> zh ? "正在停采" : "Stopping microphone";
-                case "saving" -> zh ? "已停采，正在保存" : "Microphone stopped · saving";
+                case "saving" -> data.optString("message").equals("cleanup-saving")
+                    ? (zh ? "等待麦克风清理，正在保存" : "Microphone cleanup pending · saving")
+                    : (zh ? "已停采，正在保存" : "Microphone stopped · saving");
                 default -> zh ? "等待音频" : "Waiting for audio";
             };
         boolean paused = status.equals("paused");

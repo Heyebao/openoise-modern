@@ -1,13 +1,17 @@
 # 测试报告
 
-## 当前工作区修复回归（2026-11-28）
+## 本轮可靠性修复回归（2026-11-28）
 
 - `npm run build -- --progress=false`：通过，保留上游 Stencil 和 CommonJS 警告。
 - `npx --no-install cap sync android`：通过。
-- `:app:testDebugUnitTest`：通过；`MonitorCoreTest` 为 **8 项，0 失败**。
+- `:app:testDebugUnitTest`：通过；`MonitorCoreTest` 为 **9 项，0 失败**。
 - `:app:assembleRelease`：通过，包含 Release lint vital；本次未重新签名或上传 APK。
-- 新增纯 JVM 回归：数字静音后视觉保持至期限、提交确认按对象身份只删除对应 pending 批次（含同值不同 Event 实例）且保留新数据、路由未知/相同/不同 ID 的比较边界。完整暂停/恢复路由生命周期未由这些测试覆盖。
-- 本次尚未重新运行 Android 模拟器，尚未执行 SQLite 故障注入、音频线程阻塞或清理异常、异常 `onDestroy()` 竞态、空会话 UI 文案、真实输入 B 路由或真机验证。下文的 Android 35 结果属于 1.0.0 基线，不能自动视为本次修复后的集成测试结果。
+- 新增纯 JVM 回归：数字静音后视觉保持至期限、提交确认按对象身份只删除对应 pending 批次（含同值不同 Event 实例）且保留新数据、输入路由 ID/类型/AudioSource 比较，以及 Reset 前、跨 Reset 和畸形窗口拒绝。
+- `:app:assembleDebug`：通过。使用 Android 35 独立模拟器，关闭 Wi-Fi 与移动数据，安装本次调试 APK。
+- 模拟器确认非空会话显示已保存并写入历史。开启系统麦克风隐私开关后，静音空会话显示没有可保存的有效会话，历史行数不变，暂停、继续和重新启动均通过。
+- 使用同一调试应用的 SQLite 写锁阻塞最终提交。音频清理完成后界面进入保存中，重启请求明确返回 `stopping`。释放写锁后原会话正常结束，并能成功启动下一段。
+- 在调试器中仅暂停音频线程的 `AudioRecord.release()` 调用。超过 1.5 秒后，空会话结果和清理提示同时保留，重启返回 `cleanup`。允许释放后提示清除，下一段成功启动。
+- 尚未验证 Android 录音资源释放抛错、异常 `onDestroy()` 竞态、SQLite 磁盘满、检查点合并顺序、真实 AudioRecord 回退及输入路由变化、Reset 与真实采集交错，以及实体设备兼容性。下文记录 1.0.0 基线结果。
 
 ## 1.0.0 基线构建和声学
 

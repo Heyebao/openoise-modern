@@ -281,7 +281,7 @@ export class AudioService {
     this.requestingMicrophone = true;
     try {
       const state = await this.monitor.state();
-      if (this.monitor.launching || state.started || state.status === 'starting') {
+      if (this.monitor.launching || state.started || state.status === 'starting' || state.cleanupPending) {
         await (await this.alerts.create({ message: t.monitorBusy, buttons: ['OK'] })).present();
         return false;
       }

@@ -138,12 +138,18 @@ export class MonitorPage {
       if (!this.activeView) return;
       this.zone.run(() => {
         this.state = { ...idle, ...next };
-        if (next.message === 'route-empty') this.message = this.t.routeEmpty;
-        else if (next.message === 'stopped') this.message = this.t.sessionStopped;
-        else if (next.message === 'route') this.message = next.status === 'error' ? this.t.routeSaved : this.t.routeSaving;
-        else if (next.message === 'storage') this.message = this.t.storageFailed;
-        else if (next.message === 'saved') this.message = this.t.sessionSaved;
-        else if (next.status === 'error') this.message = this.t.error;
+        switch (next.message) {
+          case 'route-empty': this.message = this.t.routeEmpty; break;
+          case 'stopped': this.message = this.t.sessionStopped; break;
+          case 'route': this.message = next.status === 'error' ? this.t.routeSaved : this.t.routeSaving; break;
+          case 'storage': this.message = this.t.storageFailed; break;
+          case 'saved': this.message = this.t.sessionSaved; break;
+          case 'cleanup-saving': this.message = this.t.cleanupSaving; break;
+          default:
+            if (next.status === 'error') this.message = this.t.error;
+            else if (next.status === 'saving') this.message = '';
+        }
+        if (next.cleanupPending) this.message = [this.message, this.t.cleanupPending].filter(Boolean).join(' ');
         if (redraw || change) {
           this.chartRead = now;
           this.now = now;
@@ -171,7 +177,11 @@ export class MonitorPage {
     this.busy = true;
     this.message = '';
     try { await action(); await this.refresh(true); }
-    catch (error) { this.message = (error as {code?: string})?.code === 'permission' ? this.t.permission : this.t.failed; }
+    catch (error) {
+      const code = (error as {code?: string})?.code;
+      const messages = { permission: this.t.permission, cleanup: this.t.cleanupPending, stopping: this.t.stoppingPending };
+      this.message = messages[code as keyof typeof messages] ?? this.t.failed;
+    }
     finally { this.busy = false; }
   }
 

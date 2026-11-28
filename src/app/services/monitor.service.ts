@@ -50,6 +50,7 @@ interface Metrics {
 }
 
 export interface MonitorState extends Metrics {
+  cleanupPending?: boolean;
   status: 'idle' | 'starting' | 'running' | 'paused' | 'muted' | 'stopping' | 'saving' | 'error';
   current: number | null;
   severity: 0 | 1 | 2;

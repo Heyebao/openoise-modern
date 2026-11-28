@@ -55,7 +55,7 @@ final class Measurement {
     private int rollingIndex, rollingCount;
     Bucket bucket;
     String source = "";
-    int route = -1;
+    int route = -1, routeType = -1, audioSource = -1;
 
     Measurement(long started, MonitorOptions options) {
         this.started = started;
@@ -128,8 +128,15 @@ final class Measurement {
         return status.equals("running") || status.equals("muted") ? detector.visual(now) : 0;
     }
 
-    static boolean routeChanged(int previous, int current) {
-        return previous != -1 && previous != current;
+    static boolean inputChanged(int previousRoute, int currentRoute, int previousType, int currentType,
+                                int previousSource, int currentSource) {
+        return (previousRoute != -1 && previousRoute != currentRoute)
+            || (previousType != -1 && previousType != currentType)
+            || (previousSource != -1 && previousSource != currentSource);
+    }
+
+    static boolean windowInside(long sessionStart, long start, long end) {
+        return start >= sessionStart && end > start;
     }
 
     private void accept(LimitDetector.Event event) {
