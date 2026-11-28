@@ -7,6 +7,18 @@ export const routes: Routes = [
     component: TabsPage,
     children: [
       {
+        path: 'monitor', data: { mode: 'live' },
+        loadComponent: () => import('../monitor/monitor.page').then(m => m.MonitorPage),
+      },
+      {
+        path: 'history', data: { mode: 'history' },
+        loadComponent: () => import('../monitor/monitor.page').then(m => m.MonitorPage),
+      },
+      {
+        path: 'monitor-settings', data: { mode: 'settings' },
+        loadComponent: () => import('../monitor/monitor.page').then(m => m.MonitorPage),
+      },
+      {
         path: 'noisemeter',
         loadComponent: () =>
           import('../noisemeter/noisemeter.page').then((m) => m.NoisemeterPage),
@@ -27,20 +39,15 @@ export const routes: Routes = [
           import('../savedata/savedata.page').then((m) => m.SavedataPage),
       },
       {
-        path: 'map',
-        loadComponent: () =>
-          import('../map/map.page').then((m) => m.MapPage),
-      },
-      {
         path: '',
-        redirectTo: '/pages/tabs/noisemeter',
+        redirectTo: '/pages/tabs/monitor',
         pathMatch: 'full',
       },
     ],
   },
   {
     path: '',
-    redirectTo: '/pages/tabs/noisemeter',
+    redirectTo: '/pages/tabs/monitor',
     pathMatch: 'full',
   },
 ];

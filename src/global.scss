@@ -45,6 +45,8 @@ ion-content {
     --ion-padding: 0px;
 }
 
+.monitor-immersive .modern-tabs { display: none; }
+
 ion-tab-button {
     --color-focused: var(--custom-selection);
     --color-selected: var(--custom-selection);

@@ -1,11 +1,8 @@
 import { Component } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 
-import { KeepAwake } from '@capacitor-community/keep-awake';
-
 import { AlertController } from '@ionic/angular/standalone';
 
-import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { Device } from '@capacitor/device';
 
 import { TranslateService } from '@ngx-translate/core';
@@ -46,8 +43,6 @@ export class AppComponent {
     // ScreenOrientation.orientation().then(res => {
     //   console.log("ScreenOrientation.orientation res.type", res.type)
     // })
-    ScreenOrientation.lock({ orientation: 'portrait-primary' })
-
     this.inizializzaApp()
 
   }
@@ -57,8 +52,6 @@ export class AppComponent {
     await this.recuperaPreferences()
 
     await this.setLanguage()
-
-    await this.keepAwake()
 
     this.colorModeService.setColorInterface()
 
@@ -109,7 +102,6 @@ export class AppComponent {
       console.log("ruotaSchermo esiste", ruotaSchermo)
       this.variabiliService.ruotaSchermo = ruotaSchermo
     }
-    this.orientationService.rotateOrientation(this.variabiliService.ruotaSchermo)
 
     var rangeAssi = await this.preferencesService.get('rangeAssi')
     if (rangeAssi == null) {
@@ -213,18 +205,6 @@ export class AppComponent {
 
   }
 
-  async keepAwake() {
-
-    const result = await KeepAwake.isSupported();
-    console.log("keepAwake result.isSupported", result.isSupported)
-
-    if (result.isSupported) {
-      const keepAwake = await KeepAwake.keepAwake();
-      console.log("keepAwake", keepAwake)
-    }
-
-  }
-
   async setLanguage() {
 
     this.translateService.setDefaultLang('en');
@@ -235,7 +215,9 @@ export class AppComponent {
     var language = await this.preferencesService.get('language')
     if (language == null) {
       console.log("language non esiste, la inizializzo")
-      if (languageDevice.value === 'it') {
+      if (languageDevice.value.toLowerCase().startsWith('zh')) {
+        this.variabiliService.language = 'zh'
+      } else if (languageDevice.value.toLowerCase().startsWith('it')) {
         this.variabiliService.language = 'it'
       } else {
         this.variabiliService.language = 'en'
@@ -249,6 +231,7 @@ export class AppComponent {
 
     this.translateService.use(this.variabiliService.language);
     this.translateService.stream('TRANSLATION').subscribe((res: any) => {
+      document.documentElement.lang = this.variabiliService.language === 'zh' ? 'zh-CN' : this.variabiliService.language
       console.log("translateService", res)
       this.variabiliService.translation = res
       this.graficiService.aggiornaLabelGrafici()

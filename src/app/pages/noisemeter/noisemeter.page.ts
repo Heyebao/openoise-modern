@@ -248,10 +248,6 @@ export class NoisemeterPage implements OnInit {
 
   async startCaptureWithCountdown() {
     console.log("startCaptureWithCountdown", this.variabiliService.countdownNumber)
-    if (!this.variabiliService.lastPosition) {
-      const locPermissions = await this.variabiliService.locPermissions()
-      console.log("NoisemeterPage locPermissions", locPermissions)
-    }
 
     this.countdownNumberLocal = Number(this.variabiliService.countdownNumber)
     console.log("countdownNumberLocal", this.countdownNumberLocal)
@@ -259,21 +255,19 @@ export class NoisemeterPage implements OnInit {
     if (this.countdownNumberLocal > 0) {
       this.countdownBoolean = true
       var this_copy = this
-      this.countdownInterval = setInterval(function () {
+      this.countdownInterval = setInterval(async function () {
         console.log("countdownNumberLocal", this_copy.countdownNumberLocal)
         this_copy.countdownNumberLocal = this_copy.countdownNumberLocal - 1
         if (this_copy.countdownNumberLocal == 0) {
           clearInterval(this_copy.countdownInterval)
           this_copy.countdownBoolean = false
-          this_copy.audioService.startAudio()
-          if (this_copy.filesystemService.saveData) {
+          if (await this_copy.audioService.startAudio() && this_copy.filesystemService.saveData) {
             this_copy.initializeFile()
           }
         }
       }, 1000)
     } else {
-      this.audioService.startAudio()
-      if (this.filesystemService.saveData) {
+      if (await this.audioService.startAudio() && this.filesystemService.saveData) {
         this.initializeFile()
       }
     }
@@ -377,6 +371,10 @@ export class NoisemeterPage implements OnInit {
   ionViewWillLeave() {
     console.log("NoisemeterPage ionViewWillLeave")
     this.audioSubscribe.unsubscribe()
+    if (this.countdownBoolean) {
+      clearInterval(this.countdownInterval)
+      this.countdownBoolean = false
+    }
   }
   ionViewDidLeave() {
     console.log("NoisemeterPage ionViewDidLeave")

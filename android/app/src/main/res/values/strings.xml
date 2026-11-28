@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OpeNoise Modern</string>
+    <string name="title_activity_main">OpeNoise Modern</string>
+    <string name="package_name">org.openoise.modern</string>
+    <string name="custom_url_scheme">org.openoise.modern</string>
+</resources>

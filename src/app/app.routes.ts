@@ -14,10 +14,6 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/info/info.page').then( m => m.InfoPage)
   },
   {
-    path: 'map',
-    loadComponent: () => import('./pages/map/map.page').then( m => m.MapPage)
-  },
-  {
     path: 'savedata',
     loadComponent: () => import('./pages/savedata/savedata.page').then( m => m.SavedataPage)
   },

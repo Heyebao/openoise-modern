@@ -1,31 +1,8 @@
 <ion-tabs>
-
-  <ion-tab-bar slot="top">
-    <ion-tab-button tab="noisemeter" mode="md">
-      <ion-icon src="/assets/icon/speedometer-icon.svg"></ion-icon>
-      <ion-label>{{variabiliService.translation.TABS.NOISE_METER}}</ion-label>
-    </ion-tab-button>
-
-    <ion-tab-button tab="saveddata" mode="md">
-      <ion-icon name="folder-outline"></ion-icon>
-      <ion-label>{{variabiliService.translation.TABS.SAVED_DATA}}</ion-label>
-    </ion-tab-button>
-
-    <ion-tab-button tab="map" mode="md">
-      <ion-icon name="earth-outline"></ion-icon>
-      <ion-label>{{variabiliService.translation.TABS.MAP}}</ion-label>
-    </ion-tab-button>
-
-    <ion-tab-button tab="settings" mode="md">
-      <ion-icon name="settings-outline"></ion-icon>
-      <ion-label>{{variabiliService.translation.TABS.SETTINGS}}</ion-label>
-    </ion-tab-button>
-
-    <ion-tab-button tab="info" mode="md">
-      <ion-icon name="information-outline"></ion-icon>
-      <ion-label>{{variabiliService.translation.TABS.INFO}}</ion-label>
-    </ion-tab-button>
-
+  <ion-tab-bar slot="bottom" [class]="'modern-tabs theme-' + monitor.settings.theme">
+    <ion-tab-button tab="monitor"><ion-icon name="pulse-outline" /><ion-label>{{t.live}}</ion-label></ion-tab-button>
+    <ion-tab-button tab="noisemeter"><ion-icon name="stats-chart-outline" /><ion-label>{{t.pro}}</ion-label></ion-tab-button>
+    <ion-tab-button tab="history" [class.selected-child]="url.endsWith('/saveddata')"><ion-icon name="time-outline" /><ion-label>{{t.history}}</ion-label></ion-tab-button>
+    <ion-tab-button tab="monitor-settings" [class.selected-child]="url.endsWith('/settings') || url.endsWith('/info')"><ion-icon name="settings-outline" /><ion-label>{{t.settings}}</ion-label></ion-tab-button>
   </ion-tab-bar>
-
 </ion-tabs>

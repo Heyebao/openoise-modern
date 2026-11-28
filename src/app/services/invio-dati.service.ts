@@ -10,7 +10,6 @@ import { Injectable } from '@angular/core';
 
 import { AlertController } from '@ionic/angular/standalone';
 
-import { Network } from '@capacitor/network';
 import { Device } from '@capacitor/device';
 //import { Geolocation } from '@capacitor/geolocation';
 
@@ -33,14 +32,7 @@ export class InvioDatiService {
   }
 
   async checkNetwork() {
-    const status = await Network.getStatus();
-    console.log('sendDataCalibration Network status:', status);
-
-    var output: boolean = false
-    if (status.connected) output = true
-
-    return Promise.resolve(output)
-
+    return this.variabiliService.checkNetwork();
   }
 
   async presentAlertNoNetwork() {

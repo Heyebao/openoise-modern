@@ -167,13 +167,13 @@ export class SettingsPage implements OnInit {
   }
 
   // AL M0MENTO NON VIENE MAI CHIAMATO
-  apriCalibrazione() {
+  async apriCalibrazione() {
     if (this.audioService.capture) {
       this.presentAlertCalibrazione();
     } else {
-      this.apriModal('calibrazione');
-      this.audioService.startAudio();
       this.audioService.captureCalibrazione = true;
+      if (await this.audioService.startAudio()) this.apriModal('calibrazione');
+      else this.audioService.captureCalibrazione = false;
     }
   }
 

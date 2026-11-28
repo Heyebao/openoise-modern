@@ -40,17 +40,7 @@
                 <h2>{{file.name}} <span *ngIf="file.name === filesystemService.nameFileWriting"> - {{variabiliService.translation.SAVE_FILES.SAVE_FILES_SAVING}}</span></h2>
                 <p>{{file.data_label}} - <i>{{file.diff_label}}</i> </p>
               </ion-col>
-              <ion-col size="auto">
-                <ion-tab-button (click)="sendDataMeasurement(file)">
-                  <ion-icon
-                    *ngIf="variabiliService.metadataFromLabelToValue(file.metadata.CLOUD).value === 'cloud-false'"
-                    name="cloud-upload-outline" size="large"></ion-icon>
-                  <ion-icon
-                    *ngIf="variabiliService.metadataFromLabelToValue(file.metadata.CLOUD).value === 'cloud-true'"
-                    name="cloud-done-outline" size="large" style="color: var(--custom-selection);"></ion-icon>
-                  <ion-label>{{file.size_kb}} kB</ion-label>
-                </ion-tab-button>
-              </ion-col>
+              <ion-col size="auto">{{file.size_kb}} kB</ion-col>
               <ion-col *ngIf="modificaMoltiVariable" size="auto" style="padding:0px 5px;">
                 <ion-checkbox [checked]="file.checked"
                 (ionChange)="checkboxChange(file.name,$event)"></ion-checkbox>

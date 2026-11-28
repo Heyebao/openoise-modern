@@ -1,0 +1,526 @@
+{
+  "TRANSLATION": {
+    "PREMETER": {
+      "HEADER_FIRST_TIME": "欢迎使用 OpeNoise",
+      "MESSAGE_FIRST_TIME": "此页沿用上游 OpeNoise 的专业分析。手机声级为估算值，若要比较绝对声级，请先在专业设置中用参考声级计校准。",
+      "OK": "确定"
+    },
+    "TABS": {
+      "NOISE_METER": "专业分析",
+      "SAVED_DATA": "测量文件",
+      "MAP": "地图",
+      "SETTINGS": "设置",
+      "INFO": "关于"
+    },
+    "NOISE_METER": {
+      "START": "开始",
+      "PAUSE": "暂停",
+      "STOP": "停止",
+      "RESET": "重置",
+      "SAVE": "保存",
+      "ROTATE": "旋转"
+    },
+    "MAP": {
+      "LEGEND": "Legend",
+      "BASEMAPS": "Base maps",
+      "TOPO": "Topographic ",
+      "ORTO": "Orthophoto",
+      "ALERT_HEAD": "ATTENTION",
+      "ALERT_TEXT1": "There are no geolocalised measurements!",
+      "ALERT_TEXT2": "There was a problem, please try again later",
+      "MEASURE_FILTERED": "Measures filtered: ",
+      "FILTERS": "Filters: ",
+      "FILTERS2": "Filters",
+      "FILTER_ME": "Own measures",
+      "FILTER_COMMUNITY": "Community",
+      "MEASURE_FILTER": "Filter measures",
+      "MEASURE_DETAILS": "Details",
+      "COMMUNITY_MEASURE": "Community measure"
+    },
+    "LEVELS": {
+      "DATE_START": "开始时间",
+      "DATE_NOW": "当前时间",
+      "ELAPSED_TIME": "测量时长",
+      "DAYS": "天",
+      "ROTATE": "旋转"
+    },
+    "CHARTS": {
+      "GLOBALS": "声级",
+      "OCTAVES": "1/3 倍频程",
+      "SONOGRAM": "声谱图",
+      "FFT": "FFT 频谱",
+      "AXIS_DB": "声级 (dB)",
+      "AXIS_DBA": "声级 (dBA)",
+      "AXIS_DB_DBA": "声级 (dB 或 dBA)",
+      "AXIS_TIME": "时间 (s)",
+      "AXIS_FREQUENCY_OCTAVES": "1/3 倍频程频率 (Hz)",
+      "AXIS_FREQUENCY_FFT": "频率 (Hz)"
+    },
+    "SETTINGS": {
+      "USERDATA": {
+        "USERDATA_TITLE": "用户信息",
+        "USERDATA_AGE": "年龄",
+        "USEDATA_GENDER": "性别",
+        "USEDATA_FEMALE_GENDER": "女性",
+        "USEDATA_MALE_GENDER": "男性",
+        "USEDATA_OTHER_GENDER": "其他",
+        "USERDATA_USERTYPE": "熟悉程度",
+        "USERDATA_USERTYPE_BEGINNER": "初学者",
+        "USERDATA_USERTYPE_BEGINNER_SUB": "刚开始了解噪声测量",
+        "USERDATA_USERTYPE_INTERMEDIATE": "有经验",
+        "USERDATA_USERTYPE_INTERMEDIATE_SUB": "了解噪声测量基础",
+        "USERDATA_USERTYPE_ADVANCED": "专业",
+        "USERDATA_USERTYPE_ADVANCED_SUB": "从事噪声测量或相关工作"
+      },
+      "NOISE_METER": {
+        "NOISE_METER_TITLE": "专业测量",
+        "NOISE_METER_TEXT": "正在测量，停止后可修改校准。"
+      },
+      "CALIBRATION": {
+        "CALIBRATION_TITLE": "校准",
+        "CALIBRATION_ITEM_TEXT": "校准设备",
+        "CALIBRATION_VALUE": "偏移量",
+        "CALIBRATION_TITLE1": "操作说明",
+        "CALIBRATION_TEXT": "<b>用参考声级计校准</b><br>将手机和参考声级计放在同一位置，对恒定声音同时测量。计算参考声级减去手机读数，并将差值加到当前校准偏移。重新比较两边读数，必要时再调整。不同 Android 手机的麦克风响应不同，偏移值需实测。",
+        "CALIBRATION_OPENOISE_VALUE_TEXT": "OpeNoise 读数",
+        "CALIBRATION_VALUE_TEXT": "校准偏移",
+        "CALIBRATION_BUTTON": "校准",
+        "CALIBRATION_PICKER_TITLE": "设置新偏移",
+        "CALIBRATION_PICKER_VALUE_PREVIOUS": "此前偏移",
+        "CALIBRATION_CANCEL": "取消",
+        "CALIBRATION_OK": "确定",
+        "CALIBRATION_YES": "确认",
+        "CALIBRATION_INTEGER": "整数部分",
+        "CALIBRATION_DECIMAL": "小数部分",
+        "CALIBRATION_WARNING": "确认校准",
+        "CALIBRATION_CONFIRM_QUESTION1": "将校准偏移从 ",
+        "CALIBRATION_CONFIRM_QUESTION2": " 改为 "
+      },
+      "SEND_CALIBDATA": {
+        "SEND_CALIBDATA_TITLE": "Send calibration to the Community",
+        "SEND_CALIBDATA_TEXT": "Help us to create a calibrations database to find standard values",
+        "SEND_CALIBDATA_BUTTONTEXT": "SEND",
+        "SEND_CALIBDATA_USERTEXT": "To send the calibration value, you have to edit the user data section.",
+        "SEND_CALIBDATA_NO_CALIBRATION": "To send the measurement, you must have sent the calibration value.",
+        "SEND_CALIBDATA_NO_METADATA": "To send the measurement, you must have filled in the metadata.",
+        "SEND_CALIBDATA_NO_PRIVACY": "To send the measurement, you must have checked the information notice in the Privacy page.",
+        "SEND_CALIBDATA_USERTYPE1": "Beginner (I don't know anything about noise)",
+        "SEND_CALIBDATA_USERTYPE2": "Intermediate (I have some knowledge of noise)",
+        "SEND_CALIBDATA_USERTYPE3": "Advanced (I am an expert/professional in the field of noise)",
+        "SEND_CALIBDATA_CALIBTEXT": "Indicate the type of calibration carried out:",
+        "SEND_CALIBDATA_CALIBTYPE1": "None (without comparison)",
+        "SEND_CALIBDATA_CALIBTYPE2": "Intermediate (comparison with other calibrated device)",
+        "SEND_CALIBDATA_CALIBTYPE3": "Optimal (comparison with professional sound level meter/calibrator with external mic)",
+        "SEND_CALIBDATA_CALIBTYPE4_ANDROID": "Comparison with an iOS device calibrated with the suggested value of 24.0 dB",
+        "SEND_CALIBDATA_CALIBTYPE4_IOS": "I used the suggested value of 24.0 dB for iOS",
+        "SEND_CALIBDATA_MICTEXT": "Indicate the type of microphone:",
+        "SEND_CALIBDATA_MICTYPE1": "Internal (device microphone)",
+        "SEND_CALIBDATA_MICTYPE2": "External",
+        "SEND_CALIBDATA_EXTERNALMICTEXT": "Indicate the model of external microphone:",
+        "SEND_CALIBDATA_FINALTEXT": "Successful submission! Thank you for contributing to the OpeNoise Community",
+        "SEND_CALIBDATA_NO_NETWORK": "Sending data failed, network absent.",
+        "SEND_CALIBDATA_ATTENTION": "WARNING",
+        "SEND_CALIBDATA_CONGRATULATIONS": "THANK YOU!",
+        "SEND_CALIBDATA_CANCEL": "CANCEL",
+        "SEND_CALIBDATA_ZERO": "Are you sure your calibration is equal to 0 dB?",
+        "SEND_CALIBDATA_NO_COORDINATES": "Sending data failed, a measurement cannot be sent without GPS coordinates.",
+        "SEND_CALIBDATA_NO_METADATA_OLD_VERSIONS": "此旧版测量文件不支持编辑元数据。",
+        "CALIBRATION_CONFIRM_QUESTION": "确定更改校准偏移？",
+        "PRIVACY_MESSAGGE": "In order to send the calibration and measurements to the OpeNoise community, you must checked the information notice on the Privacy page.",
+        "PRIVACY_VIEW": "Read notice",
+        "PRIVACY_ACCEPTED": "Notice checked"
+      },
+      "YAXIS_RANGE": {
+        "YAXIS_RANGE_TITLE": "图表声级范围",
+        "YAXIS_RANGE_MIN": "最小值",
+        "YAXIS_RANGE_MAX": "最大值"
+      },
+      "LEVEL_EVIDENCE": {
+        "LEVEL_EVIDENCE_TITLE": "突出显示哪个声级"
+      },
+      "AUTOSTART": {
+        "AUTOSTART_TITLE": "首次进入专业页时自动测量",
+        "ON": "开启",
+        "OFF": "关闭"
+      },
+      "COUNTDOWN_MEASURE": {
+        "COUNTDOWN_MEASURE_TITLE": "测量倒计时"
+      },
+      "RANGE_FREQUENCE": {
+        "RANGE_FREQUENCE_TITLE": "频率范围",
+        "RANGE_FREQUENCE_TEXT1": "建议",
+        "RANGE_FREQUENCE_TEXT2": "不建议",
+        "RANGE_FREQUENCE_TEXT3": "建议使用此范围"
+      },
+      "VIEW": {
+        "VIEW_LABEL": {
+          "VIEW_TITLE": "显示"
+        },
+        "ORIENTATION": {
+          "ORIENTATION_TITLE": "专业页面旋转方向",
+          "ORIENTATION_PORTRAIT_PRIMARY": "正向竖屏",
+          "ORIENTATION_PORTRAIT_SECONDARY": "倒向竖屏"
+        },
+        "LEVELS": {
+          "LEVELS_TITLE": "声级数字布局",
+          "LEVELS_HORIZONTAL": "横排",
+          "LEVELS_VERTICAL": "竖排"
+        },
+        "VIEW_TYPE": {
+          "VIEW_TYPE_TITLE": "显示类型"
+        },
+        "COLOR": {
+          "COLOR_TITLE": "专业主题",
+          "COLOR_AUTO": "跟随系统",
+          "COLOR_LIGHT": "浅色",
+          "COLOR_DARK": "深色"
+        },
+        "LANGUAGE": {
+          "LANGUAGE_TITLE": "语言",
+          "LANGUAGE_IT": "意大利语",
+          "LANGUAGE_EN": "英语"
+        }
+      },
+      "SAVE_DATA": {
+        "SAVE_DATA_TITLE": "专业文件保存",
+        "SAVE_DATA_TEXT": "正在保存测量文件，暂时无法更改。",
+        "TRUE": "保存",
+        "FALSE": "不保存",
+        "SAVE_DATA_BAND_LAEQ": "保存 1/3 倍频程 LZeq",
+        "SAVE_DATA_BAND_LZMIN": "保存 1/3 倍频程 LZmin",
+        "SAVE_DATA_DEBUG": "保存调试参数",
+        "SEP_DEC": {
+          "SEP_DEC_TITLE": "小数分隔符",
+          "SEP_DEC_POINT": "句点",
+          "SEP_DEC_COMMA": "逗号"
+        },
+        "SEP_FIELDS": {
+          "SEP_FIELDS_TITLE": "字段分隔符",
+          "SEP_FIELDS_POINT_COMMA": "分号",
+          "SEP_FIELDS_COMMA": "逗号",
+          "SEP_FIELDS_PIPE": "竖线"
+        },
+        "EXTENSION_TITLE": "文件扩展名",
+        "DATE_FORMAT_TITLE": "日期格式",
+        "DATE_FORMAT_YMD": "年-月-日",
+        "DATE_FORMAT_DMY": "日-月-年",
+        "DATE_FORMAT_MDY": "月-日-年"
+      }
+    },
+    "SAVE_FILES": {
+      "SAVE_FILES_TITLE": "已保存的专业测量文件",
+      "SAVE_FILES_HEADER": "文件",
+      "SAVE_FILES_TEXT1": "编辑",
+      "SAVE_FILES_TEXT2": "批量",
+      "SAVE_FILES_TEXT3": "暂无已保存文件",
+      "SAVE_FILES_TEXT4": "删除",
+      "SAVE_FILES_TEXT4_2": "永久删除此文件",
+      "SAVE_FILES_TEXT4_2b": "永久删除所选文件",
+      "SAVE_FILES_TEXT4_2cA": "提示",
+      "SAVE_FILES_TEXT4_2cB": "至少选择一个文件",
+      "SAVE_FILES_TEXT5": "分享",
+      "SAVE_FILES_TEXT6": "取消",
+      "SAVE_FILES_TEXT7": "打开",
+      "SAVE_FILES_TEXT8_TITLE": "无法打开文件",
+      "SAVE_FILES_TEXT8": "未找到可打开此文件的应用。可以使用系统分享导出文件。",
+      "SAVE_FILES_TEXT9": "重命名",
+      "SAVE_FILES_TEXT10": "重命名文件",
+      "SAVE_FILES_TEXT11": "编辑测量备注",
+      "SAVE_FILES_TEXT11_2": "暂无备注",
+      "SAVE_FILES_TEXT11_3": "坐标 ",
+      "SAVE_FILES_TEXT11_4": "校准值 ",
+      "SAVE_FILES_TEXT11_5": "开始测量 ",
+      "SAVE_FILES_TEXT11_6": "结束测量 ",
+      "SAVE_FILES_TEXT11_7": "时长 ",
+      "SAVE_FILES_TEXT12_1": "紧凑视图",
+      "SAVE_FILES_TEXT12_2": "普通视图",
+      "SAVE_FILES_TEXT12_3": "完整视图",
+      "SAVE_FILES_TEXT13": "全选",
+      "SAVE_FILES_TIME1": " 天前",
+      "SAVE_FILES_SAVING": "正在保存…",
+      "SAVE_FILES_TIME2": " 小时前",
+      "SAVE_FILES_TIME3": " 分钟前",
+      "SAVE_FILES_TIME1s": " 天前",
+      "SAVE_FILES_TIME2s": " 小时前",
+      "SAVE_FILES_TIME3s": " 分钟前",
+      "SHARE_TITLE": "OpeNoise 测量文件",
+      "SHARE_TEXT": "测量文件见附件。",
+      "SHARE_BUDDIES": "分享测量文件",
+      "SAVE_BUTTON": {
+        "SAVE_BUTTON_TEXT1": "测量已保存至 ",
+        "SAVE_BUTTON_TEXT2": "提示",
+        "SAVE_BUTTON_TEXT3": "请先开始测量再重置。",
+        "SAVE_BUTTON_TEXT4": "已启用保存，下次测量将写入文件。",
+        "SAVE_BUTTON_TEXT5": "已关闭文件保存。",
+        "SAVE_BUTTON_TEXT6": "正在保存到 ",
+        "SAVE_BUTTON_TEXT7": "请先开始测量再保存。"
+      },
+      "METADATA": {
+        "DESCRIPTION": "备注",
+        "TYPE": "测量类型",
+        "ENVIRONMENT": "环境",
+        "SOURCE": "声源",
+        "WEATHER": "天气",
+        "FEELING": "感受",
+        "APPROPRIATE": "与环境的匹配度",
+        "WHYTAKENOISE": "测量原因",
+        "COORDINATES": "坐标",
+        "CALIBRATION": "校准",
+        "MEASURE_START": "测量开始",
+        "MEASURE_STOP": "测量结束",
+        "MEASURE_DURATION": "测量时长",
+        "LAEQ": "LAeq",
+        "CLOUD": "云端状态"
+      },
+      "EDIT_DESCRIPTION": {
+        "EDIT_BUTTON": "保存",
+        "HEADER_DESCRIPTION": "测量备注",
+        "HEADER_MEASURETYPE": "测量地点",
+        "HEADER_ENVIRONMENT": "周围环境",
+        "HEADER_SOURCETYPE": "主要声源",
+        "HEADER_FEELING": "对声音的感受",
+        "HEADER2_FEELING": "你对当前声音环境的感受",
+        "HEADER_APPROPRIATE": "与环境的匹配度",
+        "HEADER2_APPROPRIATE": "声音与此环境是否匹配",
+        "HEADER_WEATHER": "天气",
+        "HEADER_WHYTAKENOISE": "测量原因",
+        "OUTDOOR": "室外",
+        "INDOOR_OPEN_WINDOWS": "室内开窗",
+        "INDOOR_CLOSE_WINDOWS": "室内关窗",
+        "ENVIRONMENT_URBAN": "城市",
+        "ENVIRONMENT_RURAL": "乡村",
+        "ENVIRONMENT_WILDERNESS": "野外",
+        "SOURCETYPE_ROAD": "道路交通",
+        "SOURCETYPE_RAILWAY": "铁路",
+        "SOURCETYPE_AIRPLANE": "飞机",
+        "SOURCETYPE_BOAT": "船舶",
+        "SOURCETYPE_ELECTRO_MECHANICAL": "机械或电气设备",
+        "SOURCETYPE_ELECTRO_MECHANICAL_SUB": "机械和设备运转声",
+        "SOURCETYPE_VOICE": "人声",
+        "SOURCETYPE_VOICE_SUB": "说话或喊叫",
+        "SOURCETYPE_MUSIC": "音乐",
+        "SOURCETYPE_MUSIC_SUB": "播放音乐或演奏",
+        "SOURCETYPE_NATURE": "自然声",
+        "SOURCETYPE_NATURE_SUB": "风、水、动物等",
+        "SOURCETYPE_OTHER": "其他",
+        "WEATHER_DRY": "干燥",
+        "WEATHER_WET": "潮湿",
+        "WEATHER_CLOUDY": "多云",
+        "WEATHER_RAINY": "下雨",
+        "WEATHER_WINDY": "有风",
+        "WEATHER_SNOW": "下雪",
+        "WEATHER_OTHER": "其他",
+        "WHYTAKENOISE_TEST": "试测",
+        "WHYTAKENOISE_ANNOYED": "受到噪声干扰",
+        "WHYTAKENOISE_PROFESSIONAL": "专业测量",
+        "WHYTAKENOISE_STUDY": "研究",
+        "WHYTAKENOISE_EDUCATIONAL": "教学",
+        "WHYTAKENOISE_ENTERTAIMENT": "娱乐",
+        "WHYTAKENOISE_OTHER": "其他",
+        "METADATA_BAR_NODATA": "无数据",
+        "METADATA_FEELING_VERYGOOD": "很好",
+        "METADATA_FEELING_GOOD": "好",
+        "METADATA_FEELING_NOBAD": "一般",
+        "METADATA_FEELING_BAD": "差",
+        "METADATA_FEELING_VERYBAD": "很差",
+        "METADATA_APPROPRIATE_NOTATALL": "完全不匹配",
+        "METADATA_APPROPRIATE_SLIGHTLY": "略微匹配",
+        "METADATA_APPROPRIATE_MODERATELY": "大致匹配",
+        "METADATA_APPROPRIATE_VERY": "非常匹配",
+        "METADATA_APPROPRIATE_PERFECTLY": "完全匹配",
+        "METADATA_EDIT": "编辑信息",
+        "CLOUD_YES": "曾经上传",
+        "CLOUD_NO": "本地记录",
+        "COMPILED": "已填写"
+      }
+    },
+    "INFO": {
+      "INFO_LABEL": {
+        "INFO_LABEL_TECHNICAL": "技术资料",
+        "INFO_LABEL_PROJECT": "项目资料",
+        "INFO_LABEL_DEVELOP": "开发",
+        "INFO_LABEL_WARNING": "注意事项",
+        "INFO_LABEL_DISCLAIMER": "免责声明",
+        "INFO_LABEL_GLOSSARY": "术语",
+        "INFO_LABEL_ORIGIN": "项目起源",
+        "INFO_LABEL_COMMUNITY": "社区",
+        "INFO_LABEL_CONTACTS": "联系",
+        "INFO_LABEL_VERSION": "版本",
+        "INFO_LABEL_LICENCE": "许可证"
+      },
+      "WARNING": [
+        {
+          "OPENOISE_TITLE": "OPENOISE",
+          "OPENOISE_TEXT": "OpeNoise is an app aimed at the measurement of real-time sound pressure level."
+        },
+        {
+          "TERM_TITLE": "TERM OF USE",
+          "TERM_TEXT": "This app is not intended for professional use, it does not necessarily guarantee an accurate noise measurement.<br> Since each device has a different response to noise, a comparison with a professional noise level meter in the measurement dynamic range is required.<br> The utilization of the app requires adequate technical knowledge and skill; an extemporary measurement might not be correct.<br> For more information, please refer to the device calibration and dynamic range specifications in the <i>Tutorial</i> section.<br>The calibrations and measurements sent to the OpeNoise community will be used for statistical purposes only and cannot be used in any way to verify compliance with legal limits."
+        },
+        {
+          "SPECIFICS_TITLE": "TECHNICAL SPECIFICATIONS",
+          "SPECIFICS_TEXT": "- Real-time linear Z and A-weighted sound pressure levels measurement<br> - Minimum and maximum level<br> - 1/3 octave and FFT analysis<br> - Data saving in text file<br> - Calibration<br>- Displaying measurements on a map<br>- Metadata compilation<br>- Sharing calibration and measurements with the OpeNoise community"
+        }
+      ],
+      "TUTORIAL": [
+        {
+          "MEASURE_TITLE": "TIPS AND TRICKS",
+          "MEASURE_TEXT": "- Always remove the device cover when using OpeNoise, either to take a measurement or to calibrate.<br>- Direct the device so that the microphone is oriented toward the sound source. Typically, the microphone is positioned on the bottom of the device. The Rotate button allows easy reading of the screen even when rotated.<br>- Set the device to airplane mode while using OpeNoise."
+        },
+        {
+          "MEASURE_TITLE": "TAKING A MEASUREMENT",
+          "MEASURE_TEXT": "The noise measurement starts automatically with the opening of OpeNoise, after a settable countdown (0 to 10 seconds) in the Settings. Pressing the reset button resets all levels to zero and starts a new measurement.<br>The measurement can be stopped or paused at any time; removing the pause resumes recording, retaining the previous data."
+        },
+        {
+          "CALIBRATION_TITLE": "CALIBRATING THE DEVICE",
+          "CALIBRATION_TEXT": "Each device responds differently to acoustic signals, so calibration is necessary. To calibrate your device, you must compare the sound level measured by OpeNoise with a known value measured by a professional sound level meter or an already calibrated reference device. For iOS we recommend a calibration of +24.0 dBA, while for Android the calibration is variable depending on the model. Under Options/Calibration you will find detailed instructions on how to proceed."
+        },
+        {
+          "RANGE_TITLE": "DYNAMIC RANGE",
+          "RANGE_TEXT": "Although calibrated, the devices are not able to correctly measure beyond a certain dynamic range (above a maximum value and below a minimum value). After having calibrated the system, it is necessary to check these two values through a comparison with a professional noise level meter. Beyond these threshold, measurements might not be reliable."
+        },
+        {
+          "SAVING_TITLE": "DATA SAVING",
+          "SAVING_TEXT": "The option is activated by selecting the Save button in the Noise Meter. This saves the data to a text file with the measured sound levels (no audio is recorded). Files can be opened in the Measures section. Under Settings, you can configure the formatting of the generated text file, which parameters to save and the file extension (.txt, .csv)."
+        },
+        {
+          "SAVING_TITLE": "INSERT A MARKER",
+          "SAVING_TEXT": "Activating the save data function (Save button) enables the Marker button that allows you to tag events of interest, either in the graph or in the log file."
+        },
+        {
+          "PLOTS_TITLE": "PLOTS",
+          "PLOTS_TEXT": "Four plots are displayed in the Sound Meter in the following order:<br>- Global: Time course of LAmin, LAeq(1s), LAmax and LAeq(t) levels<br>- 1/3 Octave: 1/3 octave frequency spectrum of the levels LZmax, LZeq(t), LZeq(1s) and LZmin<br>- Sonogram: 1/3 octave frequency spectrum of LZeq(1s) levels<br>- FFT: Constant-band frequency spectrum calculated with FFT LZeq(1s) and LAeq(1s)<br>With a touch on the graph legend, the various displayed parameters can be enabled or disabled."
+        },
+        {
+          "SEND_CALIBRATION_TITLE": "SEND CALIBRATION",
+          "SEND_CALIBRAZION_TEXT": "To send the calibration to the OpeNoise community, go to the Settings page on the 'Send calibration value' line and simply press the cloud icon.<br>Sending is allowed after checking the privacy notice, calibrating the device and filling in the user data."
+        },
+        {
+          "SEND_MEASUREMENTS_TITLE": "SEND A MEASUREMENT",
+          "SEND_MEASUREMENTS_TEXT": "To send a measurement to the OpeNoise community, go to the Measurements page and press the cloud icon of the measurement file you wish to send.<br>Sending is allowed after checking the privacy notice, calibrating the device, filling in user data and measurement metadata.<br>Measurements without geographical coordinates cannot be sent; therefore, it is necessary to activate the device position before taking a measurement."
+        }
+      ],
+      "GLOSSARY": [
+        {
+          "dB_TITLE": "dB",
+          "dB_TEXT": "Parameter for the sound pressure level measurement."
+        },
+        {
+          "dBA_TITLE": "dBA",
+          "dBA_TEXT": "Parameter for the sound pressure level measurement weighted in frequency according to the response of the human ear ('A' ponderation)."
+        },
+        {
+          "LMin_TITLE": "LZmin",
+          "LMin_TEXT": "Minimum level since the measurement starts, in dB."
+        },
+        {
+          "LAMin_TITLE": "LAmin",
+          "LAMin_TEXT": "Minimum level since the measurement starts, in dBA."
+        },
+        {
+          "LMax_TITLE": "LZmax",
+          "LMax_TEXT": "Maximum level since the measurement starts, in dB."
+        },
+        {
+          "LAMax_TITLE": "LAmax",
+          "LAMax_TEXT": "Maximum level since the measurement starts, in dBA."
+        },
+        {
+          "LZeq_TITLE": "LZeq(1s)",
+          "LZeq_TEXT": "Sound pressure level of the last second, in dB."
+        },
+        {
+          "LAeq_TITLE": "LAeq(1s)",
+          "LAeq_TEXT": "Sound pressure level of the last second, in dBA."
+        },
+        {
+          "LZeq_t_TITLE": "LZeq(t)",
+          "LZeq_t_TEXT": "Sound pressure level since the measurement starts, in dB."
+        },
+        {
+          "LAeq_t_TITLE": "LAeq(t)",
+          "LAeq_t_TEXT": "Sound pressure level since the measurement starts, in dBA."
+        },
+        {
+          "GLOBAL_TITLE": "GLOBAL LEVEL",
+          "GLOBAL_TEXT": "Sound pressure level calculated with all the frequency spectrum."
+        },
+        {
+          "SPECTRUM_TITLE": "SPECTRUM",
+          "SPECTRUM_TEXT": "Frequency distribution of the sound pressure level."
+        },
+        {
+          "OCTAVES_TITLE": "1/3 OCTAVE",
+          "OCTAVES_TEXT": "Representation of the frequency spectrum in a constant percentage bandwidth. The data are showed in dB."
+        },
+        {
+          "FFT_TITLE": "FFT (Fast Fourier Transform)",
+          "FFT_TEXT": "Technique for calculating the frequency spectrum with a constant bandwidth. The data are showed in dB and dBA."
+        }
+      ],
+      "ORIGIN": [
+        {
+          "OPENOISE_METER_TITLE": "OPENOISE METER",
+          "OPENOISE_METER_TEXT": "OpeNoise Meter is the part of the OpeNoise project dedicated to measuring noise through mobile devices: it consists of an app that can be downloaded from the official Android and iOS stores and can emulate the operation of a sound level meter.<br>It is also possible to share calibration and measurement values with the OpeNoise community in order to improve understanding and management of the noise pollution problem locally and globally, including in possible educational and Citizen science projects.<br>The project has been under development since 2016."
+        },
+        {
+          "OPENOISE_PROJECT_TITLE": "OPENOISE PROJECT",
+          "OPENOISE_PROJECT_TEXT": "OpeNoise is a multi-platform, public and open source noise assessment project, implemented by the Environmental Protection Agency for the Piedmont Region (Arpa Piemonte - Italy), with the support of the Municipality of Turin and the Metropolitan City of Turin.<br>The goal is to provide a first-level and free access tool for public administrations, consultants, universities and companies in the field of environmental acoustics."
+        },
+        {
+          "OPENOISE_BRANCHES_TITLE": "BRANCHES",
+          "OPENOISE_BRANCHES_TEXT": "The OpeNoise project is divided in three branches:<br>1) OpeNoise Meter: an application for noise measurements through mobile devices<br>2) OpeNoise Map: a script for noise mapping, available within the free and open source geographical system QGIS<br>3) OpeNoise Analysis: a tool for acoustic data analysis developed in the R-Project framework for statistical computing."
+        }
+      ],
+      "COMMUNITY": [
+        {
+          "COMMUNITY_TITLE": "DATA SHARING",
+          "COMMUNITY_TEXT": "OpeNoise allows users to voluntarily and completely anonymously submit calibration and measurement values. Submitted data are processed as stated in the privacy notice.<br>The calibrations and measurements sent to the OpeNoise community will be used for statistical purposes only and cannot be used in any way to verify compliance with legal limits."
+        },
+        {
+          "COMMUNITY_TITLE": "CALIBRATION",
+          "COMMUNITY_TEXT": "Collecting the calibration value of a large number of devices in a single database can provide useful indications for the definition of model-specific reference values to be recommended to users when installing OpeNoise.<br>The database and reference values are currently being created and will be published when a sufficient number of calibrations have been submitted."
+        },
+        {
+          "COMMUNITY_TITLE": "MEASUREMENTS",
+          "COMMUNITY_TEXT": "The collection of user measurements can help expand the information available about soundscapes. It can also foster collaboration between researchers, local authorities and citizens interested in noise pollution monitoring. All submitted measurements are visible on the map. For each measurement it is necessary to compile a set of information (metadata) to contextualise the data and the perception of the soundscape, based on the indications of the standard ISO/TS 12913-2:2018 <i>Acoustics - Soundscape - Part 2: Data collection and reporting requirements</i>."
+        }
+      ],
+      "PRIVACY": [
+        {
+          "PRIVACY_TITLE": "",
+          "PRIVACY_TEXT": "This app does not collect nor share any personal information.<br>If you want, you can save noise level as numeric data in a text file and you can share it.<br>No audio data nor any information about the localization of the device are recorded.<br>This privacy notice may change from time to time.",
+          "PRIVACY_ACCEPTATION": "Privacy notice",
+          "PRIVACY_ACCEPTED": "Notice checked",
+          "PRIVACY_NOT_ACCEPTED": "Notice not checked"
+        }
+      ],
+      "CONTACTS": [
+        {
+          "CONTACTS_TITLE": "",
+          "CONTACTS_TEXT": "If you have any reports, errors or comments please send an email to:",
+          "CONTACTS_TOAST": "openoise@arpa.piemonte.it copied in the clipboard"
+        }
+      ],
+      "CREDITS": [
+        {
+          "CREDITS_ARPA": "Piedmont Regional Environmental Protection Agency"
+        }
+      ],
+      "LICENCE": [],
+      "GITHUB": []
+    },
+    "OTHER": {
+      "GPS_MESSAGE": {
+        "GENERIC": "Could not retrieve position, check that you are not in plane mode or have GPS disabled.",
+        "LOCATION_DISABLED": "The position could not be retrieved, the GPS seems to be disabled.",
+        "PERMITION_DENIED": "Location could not be retrieved, check geolocation permissions.",
+        "PLANE_MODE": "Plane mode",
+        "NO_DATA": "No data"
+      },
+      "NETWORK_MESSAGE": {
+        "NO_NETWORK": "There is no network, check your Internet connection."
+      }
+    }
+  }
+}

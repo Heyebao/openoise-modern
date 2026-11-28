@@ -2,10 +2,6 @@ import { Injectable } from '@angular/core';
 
 import { BehaviorSubject } from 'rxjs';
 
-import { AlertController } from '@ionic/angular/standalone';
-
-import { Geolocation } from '@capacitor/geolocation';
-import { Network } from '@capacitor/network';
 
 @Injectable({
   providedIn: 'root'
@@ -70,7 +66,7 @@ export class VariabiliService {
   }
 
   mainLevel = 'LAeq(1s)'
-  autoStart: Boolean = true
+  autoStart: Boolean = false
   countdownNumber: string = '3'
 
   rangeFreqHz = {
@@ -87,9 +83,7 @@ export class VariabiliService {
 
   lastPosition: any
 
-  constructor(
-    private alertController: AlertController
-  ) {
+  constructor() {
 
     this.dataRefreshBS = new BehaviorSubject(new Date())
 
@@ -98,6 +92,14 @@ export class VariabiliService {
     this.translation = translation_en.TRANSLATION
 
     this.setMetadataValuesLabels(translation_en.TRANSLATION, translation_it.TRANSLATION)
+    const fields = translation_en.TRANSLATION.SAVE_FILES.EDIT_DESCRIPTION;
+    const translatedFields = require('../../assets/i18n/zh.json').TRANSLATION.SAVE_FILES.EDIT_DESCRIPTION;
+    const translations = new Map<string, string>(Object.keys(fields).map(key => [fields[key], translatedFields[key]]));
+    for (const choices of Object.values(this.metadataValuesLabels) as { labels: Record<string, string> }[][]) {
+      for (const choice of choices) {
+        choice.labels['zh'] = translations.get(choice.labels['en']) ?? choice.labels['en'];
+      }
+    }
 
   }
 
@@ -109,80 +111,8 @@ export class VariabiliService {
     return this.dataRefreshBS.asObservable();
   }
 
-  async locPermissions() {
-    console.log("variabileService locPermissions")
-    var permissionOutput = {
-      coarseLocation: 'denied',
-      location: 'denied'
-    }
-    try {
-      const permission = await Geolocation.requestPermissions({ permissions: ['location'] })
-      console.log("variabileService locPermissions", permission)
-
-      permissionOutput = {
-        coarseLocation: permission.coarseLocation,
-        location: permission.location
-      }
-
-      if (permission.coarseLocation == "granted" || permission.location == "granted") {
-        this.getLocPosition()
-      }
-    } catch (err) {
-      console.log("locPermissions err", err)
-      var output = this.locationMessage(err)
-    }
-
-    return Promise.resolve(permissionOutput)
-  }
-
   async getLocPosition() {
-    console.log("variabiliService getPosition")
-
-    var output = {
-      "lat": "",
-      "lon": ""
-    }
-
-    try {
-      const geolocationOuput = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 3000 });
-      //console.log("getLocPosition coordinates: ", geolocationOuput)
-      output.lat = (geolocationOuput.coords.latitude).toFixed(6)
-      output.lon = (geolocationOuput.coords.longitude).toFixed(6)
-    } catch (err) {
-      console.log("getLocPosition err", err)
-      output = this.locationMessage(err)
-    }
-
-    this.lastPosition = {
-      lan: output.lat,
-      lon: output.lon
-    }
-
-    console.log("getLocPosition output", output)
-
-    return Promise.resolve(output)
-  }
-
-  locationMessage(err: any) {
-    // Error: Location permission was denied --> no permission
-    // Error: location unavailable --> plane mode (forse)
-    // Error: location disabled --> gps off
-    console.log("getLocPosition err.message", err.message)
-    var output: any = {
-      lat: this.translation.OTHER.GPS_MESSAGE.NO_DATA,
-      lon: this.translation.OTHER.GPS_MESSAGE.NO_DATA
-    }
-    if (err.message === 'Location permission was denied') {
-      this.presentAlert(this.translation.MAP.ALERT_HEAD, "", this.translation.OTHER.GPS_MESSAGE.PERMITION_DENIED)
-    } else if (err.message === 'location disabled') {
-      this.presentAlert(this.translation.MAP.ALERT_HEAD, "", this.translation.OTHER.GPS_MESSAGE.LOCATION_DISABLED)
-    } else if (err.message === 'location unavailable') {
-      this.presentAlert(this.translation.MAP.ALERT_HEAD, "", this.translation.OTHER.GPS_MESSAGE.GENERIC)
-    } else {
-      this.presentAlert(this.translation.MAP.ALERT_HEAD, "", this.translation.OTHER.GPS_MESSAGE.GENERIC)
-    }
-
-    return output
+    return { lat: '', lon: '' };
   }
 
   setMetadataValuesLabels(translation_en: any, translation_it: any) {
@@ -533,23 +463,7 @@ export class VariabiliService {
   }
 
   async checkNetwork() {
-    console.log("checkNetwork")
-
-    let status = await Network.getStatus();
-    console.log("checkNetwork Network.getStatus", status)
-    return status.connected
-  }
-
-  async presentAlert(header: string, subHeader: string, message: string) {
-    const alert = await this.alertController.create({
-      header: header,
-      subHeader: subHeader,
-      message: message,
-      buttons: ['OK'],
-      cssClass: 'alertClass'
-    });
-
-    await alert.present();
+    return false;
   }
 
 }

@@ -5,6 +5,9 @@ import { AudioCfgService } from './audio-cfg.service';
 import { GraficiService } from './grafici.service';
 import { FilesystemService } from './filesystem.service';
 import { DatetimeService } from './datetime.service';
+import { AlertController } from '@ionic/angular/standalone';
+import { MonitorService } from './monitor.service';
+import { chinese, english } from '../pages/monitor/monitor-text';
 
 declare var audioinput: any;
 // import fft from 'fourier-transform/asm';
@@ -18,6 +21,7 @@ export class AudioService {
 
   // TIME VARIABLES
   capture: boolean = false
+  requestingMicrophone = false;
   captureCalibrazione: boolean = false
   pause: boolean = false
   marker: boolean = false
@@ -249,6 +253,8 @@ export class AudioService {
     public graficiService: GraficiService,
     public filesystemService: FilesystemService,
     private datetimeService: DatetimeService,
+    private monitor: MonitorService,
+    private alerts: AlertController,
   ) {
 
   }
@@ -269,30 +275,39 @@ export class AudioService {
     }
   }
 
-  startAudio() {
-    this.checkPermessi()
-  }
-
-  checkPermessi() {
-    // First check whether we already have permission to access the microphone.
-    var this_copy = this
-    audioinput.checkMicrophonePermission(function (hasPermission: any) {
-      if (hasPermission) {
-        console.log("We already have permission to record.");
-        this_copy.startCapture();
+  async startAudio() {
+    if (this.capture || this.requestingMicrophone) return false;
+    const t = this.variabiliService.language.startsWith('zh') ? chinese : english;
+    this.requestingMicrophone = true;
+    try {
+      const state = await this.monitor.state();
+      if (this.monitor.launching || state.started || state.status === 'starting') {
+        await (await this.alerts.create({ message: t.monitorBusy, buttons: ['OK'] })).present();
+        return false;
       }
-      else {
-        // Ask the user for permission to access the microphone
-        audioinput.getMicrophonePermission(function (hasPermission: any, message: any) {
-          if (hasPermission) {
-            console.log("User granted us permission to record.");
-            this_copy.startCapture();
-          } else {
-            console.warn("User denied permission to record.");
-          }
+      if (typeof audioinput === 'undefined') {
+        await (await this.alerts.create({ message: t.nativeOnly, buttons: ['OK'] })).present();
+        return false;
+      }
+      const granted = await new Promise<boolean>(resolve => {
+        audioinput.checkMicrophonePermission((allowed: boolean) => {
+          if (allowed) resolve(true);
+          else audioinput.getMicrophonePermission(resolve);
         });
+      });
+      if (!granted) {
+        await (await this.alerts.create({ message: t.permission, buttons: ['OK'] })).present();
+        return false;
       }
-    });
+      this.startCapture();
+      return true;
+    } catch {
+      this.capture = false;
+      await (await this.alerts.create({ message: t.error, buttons: ['OK'] })).present();
+      return false;
+    } finally {
+      this.requestingMicrophone = false;
+    }
   }
 
   startCapture() {

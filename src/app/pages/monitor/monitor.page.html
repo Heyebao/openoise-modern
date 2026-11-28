@@ -1,0 +1,147 @@
+<ion-content [fullscreen]="true" [class]="'monitor-content theme-' + config.theme">
+  <main class="shell" [class.full-shell]="full">
+    @switch (mode) {
+      @case ('live') {
+        @if (!full) {
+          <header class="topline">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"><ion-icon name="radio-outline" /></span>OpeNoise <b>Modern</b></div>
+            <button type="button" class="icon-button" (click)="setFull(true)" [attr.aria-label]="t.full" [title]="t.full"><ion-icon name="expand-outline" /></button>
+          </header>
+          <div class="headline">
+            <h1>{{t.title}}</h1>
+            <a class="preset" routerLink="/pages/tabs/monitor-settings"><ion-icon [name]="config.preset === 'night' ? 'moon-outline' : 'radio-outline'" />{{t[config.preset]}}<ion-icon name="chevron-forward" /></a>
+          </div>
+          <section class="card meter" [class]="alertClass + ' band-' + band">
+            <div class="meter-top"><span class="status"><i></i>{{t[state.status]}}</span><span class="calibration">{{thresholds.calibrated ? t.calibrated : t.estimated}}</span></div>
+            <div class="dial" [class.no-gauge]="!config.gauge">
+              @if (config.gauge) {
+                <svg viewBox="0 0 320 205" class="gauge" aria-hidden="true">
+                  <path d="M67 178 A110 110 0 1 1 253 178" pathLength="100" class="gauge-track" />
+                  <path d="M67 178 A110 110 0 1 1 253 178" pathLength="100" class="gauge-ink" [attr.stroke-dasharray]="levelArc + ' 100'" [attr.opacity]="state.current === null ? 0 : 1" />
+                  <text x="62" y="201" text-anchor="middle">20</text><text x="258" y="201" text-anchor="middle">120</text>
+                </svg>
+              }
+              <div class="readout"><span class="eyebrow">{{t.level}}</span><strong>{{(state.current | number:'1.1-1') ?? '—'}}</strong><span>{{t.unit}}</span></div>
+            </div>
+            <p class="state-name" [attr.aria-live]="state.severity ? 'polite' : 'off'">@if (state.current !== null || state.severity) { {{statusText}} }</p>
+            <div class="thresholds"><span><i class="warning-dot"></i>{{t.warning}} <b>{{thresholds.warning}} dB(A)</b></span><span><i class="alarm-dot"></i>{{t.alarm}} <b>{{thresholds.alarm}} dB(A)</b></span></div>
+          </section>
+          <ng-container [ngTemplateOutlet]="runControls" />
+          @if (message) { <p class="feedback" role="status">{{message}}</p> }
+          <div class="stats">
+            <div class="card stat"><span>{{t.average}}</span><strong>{{(state.leq | number:'1.1-1') ?? '—'}}</strong><small>{{t.unit}}</small></div>
+            <button type="button" class="card stat" [disabled]="!state.maxAt" (click)="seek(state.maxAt, liveChart)"><span>{{t.maximum}}</span><strong>{{(state.max | number:'1.1-1') ?? '—'}}</strong><small>{{t.unit}} @if (state.maxAt) { <ion-icon name="chevron-forward" /> }</small></button>
+            <div class="card stat"><span>{{t.count}}</span><strong>{{state.count}}</strong><small>{{state.lastEvent ? (state.lastEvent | date:'HH:mm:ss') : '—'}}</small></div>
+            <div class="card stat"><span>{{t.duration}}</span><strong>{{time(state.measured)}}</strong><small>{{t.over}} {{shortTime(state.over)}}</small></div>
+          </div>
+          <section class="card chart-card" #liveChart>
+            <div class="section-head"><div><h2>{{t.curve}}</h2><p>{{t.curveDetail}}</p></div>
+              <select [attr.aria-label]="t.curve" [(ngModel)]="seconds" (ngModelChange)="refresh(true)">
+                @for (range of ranges; track range) { <option [ngValue]="range">{{rangeLabel(range)}}</option> }
+              </select>
+            </div>
+            <sound-chart [points]="points" [start]="viewStart" [end]="now" [alarm]="thresholds.alarm" [focus]="focus" [t]="t" />
+          </section>
+          <div class="minor-row"><span>{{t.minimum}} <b>{{(state.min | number:'1.1-1') ?? '—'}} {{t.unit}}</b></span><span>{{t.over}} <b>{{(state.measured ? 100 * state.over / state.measured : 0) | number:'1.0-1'}}%</b></span><button type="button" class="text-action" [disabled]="!state.measured || busy" (click)="reset()">{{t.reset}}</button></div>
+          <p class="note">{{t.readoutHelp}}</p>
+        } @else {
+          <section class="game" [class]="config.style + ' ' + alertClass + ' band-' + band">
+            <header class="game-head"><span class="status"><i></i>{{t[state.status]}}</span><div class="game-actions"><select [attr.aria-label]="t.full" [ngModel]="config.style" (ngModelChange)="fullStyle($event)">
+              @for (style of styles; track style) { <option [ngValue]="style">{{t[style]}}</option> }
+            </select><button class="icon-button" (click)="setFull(false)" [attr.aria-label]="t.close" [title]="t.close"><ion-icon name="scan-outline" /></button></div></header>
+            <div class="game-body"><div class="game-reading"><span class="eyebrow">{{t.level}}</span><strong>{{(state.current | number:'1.1-1') ?? '—'}}</strong><span>{{t.unit}}</span><p [attr.aria-live]="state.severity ? 'polite' : 'off'">{{statusText}}</p></div>
+              @if (config.style === 'panel') {
+                <div class="game-chart"><sound-chart [points]="points" [start]="viewStart" [end]="now" [alarm]="thresholds.alarm" [interactive]="false" [t]="t" /></div>
+              }
+            </div>
+            <div class="game-footer">
+              <div class="full-stats"><span>{{t.alarm}} <b>{{thresholds.alarm}} {{t.unit}}</b></span><span>{{t.maximum}} <b>{{(state.max | number:'1.1-1') ?? '—'}}</b></span><span>{{t.count}} <b>{{state.count}}</b></span><span>{{thresholds.calibrated ? t.calibrated : t.estimated}}</span></div>
+              @if (message) { <p class="feedback" role="status">{{message}}</p> }
+              <ng-container [ngTemplateOutlet]="runControls" />
+            </div>
+          </section>
+        }
+      }
+      @case ('history') {
+        <header class="topline sub-head"><div class="brand"><span class="brand-mark"><ion-icon name="time-outline" /></span>OpeNoise <b>Modern</b></div><a class="text-action" routerLink="/pages/tabs/saveddata">{{t.legacy}} <ion-icon name="chevron-forward" /></a></header>
+        @if (selected; as session) {
+          <button type="button" class="text-action back" (click)="selected = undefined"><ion-icon name="arrow-back" />{{t.back}}</button>
+          <h1>{{t.session}}</h1>
+          <p class="note">{{session.started | date:'yyyy-MM-dd HH:mm:ss'}} → {{session.ended | date:'HH:mm:ss'}} @if (session.interrupted) { · {{t.interrupted}} }</p>
+          <div class="stats">
+            <div class="card stat"><span>{{t.average}}</span><strong>{{session.leq | number:'1.1-1'}}</strong><small>{{t.unit}}</small></div>
+            <button type="button" class="card stat" (click)="seek(session.maxAt, historyChart)"><span>{{t.maximum}}</span><strong>{{session.max | number:'1.1-1'}}</strong><small>{{t.unit}} <ion-icon name="chevron-forward" /></small></button>
+            <div class="card stat"><span>{{t.minimum}}</span><strong>{{session.min | number:'1.1-1'}}</strong><small>{{t.unit}}</small></div>
+            <div class="card stat"><span>{{t.duration}}</span><strong>{{time(session.measured)}}</strong><small>{{t.over}} {{shortTime(session.over)}}</small></div>
+          </div>
+          <p class="note">{{t.warning}} {{session.warning}} · {{t.alarm}} {{session.alarm}} {{t.unit}} · {{session.calibrated ? t.calibrated : t.estimated}} ({{session.offset}} dB)</p>
+          <section class="card chart-card" #historyChart><h2>{{t.curve}}</h2><sound-chart [points]="detailPoints" [start]="session.started" [end]="session.ended" [alarm]="session.alarm" [focus]="focus" [t]="t" (viewChanged)="loadChart($event)" /></section>
+          <section class="card chart-card timeline"><h2>{{t.timeline}} <span>{{events.length}}</span></h2>
+            @for (event of events; track event.time) {
+              <button type="button" class="list-row" (click)="seek(event.time, historyChart)"><span><b>{{event.time | date:'HH:mm:ss'}}</b><small>{{event.severity === 2 ? t.alarm : t.warning}}</small></span><span><b>{{event.peak | number:'1.1-1'}} {{t.unit}}</b><small>{{event.duration / 1000 | number:'1.1-2'}} s</small></span><ion-icon name="chevron-forward" /></button>
+            } @empty { <p class="note">{{t.noEvents}}</p> }
+          </section>
+          <div class="multiple"><button type="button" class="secondary" [disabled]="busy" (click)="share('csv')">{{t.exportCsv}}</button><button type="button" class="secondary" [disabled]="busy" (click)="share('json')">{{t.exportJson}}</button><button type="button" class="text-action danger" (click)="remove()">{{t.remove}}</button></div>
+        } @else {
+          <h1>{{t.historyTitle}}</h1><p class="note">{{t.historyHint}}</p>
+          <section class="card chart-card timeline">
+            @for (session of history; track session.id) {
+              <button type="button" class="list-row" (click)="open(session)"><span><b>{{session.started | date:'yyyy-MM-dd HH:mm'}}</b><small>{{time(session.measured)}} · {{session.interrupted ? t.interrupted : t.maximum}} {{session.max | number:'1.1-1'}} {{t.unit}}</small></span><span><b>{{session.leq | number:'1.1-1'}} {{t.unit}}</b><small>LAeq</small></span><ion-icon name="chevron-forward" /></button>
+            } @empty { <p class="note">{{t.noHistory}}</p> }
+          </section>
+        }
+        @if (message) { <p class="feedback" role="status">{{message}}</p> }
+      }
+      @case ('settings') {
+        <header class="topline sub-head"><div class="brand"><span class="brand-mark"><ion-icon name="radio-outline" /></span>OpeNoise <b>Modern</b></div></header>
+        <h1>{{t.settingsTitle}}</h1><p class="note">{{t.nextSession}}</p>
+        <section class="card settings-card"><h2>{{t.presets}}</h2><div class="multiple">
+          @for (preset of presets; track preset) { <button type="button" class="secondary" [class.chosen]="draft.preset === preset" (click)="pickPreset(preset)">{{t[preset]}}</button> }
+        </div></section>
+        <section class="card settings-card"><h2>{{t.alertSettings}}</h2><p class="note">{{t.behavior}}</p>
+          <label>{{t.warning}} <input type="number" min="20" max="119" step="0.1" [(ngModel)]="draft.warning" (ngModelChange)="draft.preset = 'custom'"><span>dB(A)</span></label>
+          <label>{{t.alarm}} <input type="number" min="21" max="120" step="0.1" [(ngModel)]="draft.alarm" (ngModelChange)="draft.preset = 'custom'"><span>dB(A)</span></label>
+          <label>{{t.delay}} <select [(ngModel)]="draft.delay">@for (ms of delays; track ms) { <option [ngValue]="ms">{{ms === 0 ? t.immediate : ms + ' ms'}}</option> }</select></label>
+          <label>{{t.hold}} <select [(ngModel)]="draft.hold">@for (ms of holds; track ms) { <option [ngValue]="ms">{{ms / 1000}} s</option> }</select></label>
+          <label>{{t.cooldown}} <select [(ngModel)]="draft.cooldown">@for (ms of cooldowns; track ms) { <option [ngValue]="ms">{{ms / 1000}} s</option> }</select></label>
+          <label>{{t.hysteresis}} <input type="number" min="0" max="20" step="0.5" [(ngModel)]="draft.hysteresis"><span>dB</span></label>
+          <label>{{t.release}} <select [(ngModel)]="draft.release">@for (ms of releases; track ms) { <option [ngValue]="ms">{{ms}} ms</option> }</select></label>
+          <label>{{t.vibrate}} <input type="checkbox" [(ngModel)]="draft.vibrate"></label>
+          <label>{{t.notifications}} <input type="checkbox" [(ngModel)]="draft.notifications"></label>
+        </section>
+        <section class="card settings-card"><h2>{{t.appearance}}</h2>
+          <label>{{t.language}} <select [ngModel]="language" (ngModelChange)="changeLanguage($event)"><option value="zh">简体中文</option><option value="en">English</option><option value="it">Italiano</option></select></label>
+          <label>{{t.theme}} <select [(ngModel)]="draft.theme">@for (theme of themes; track theme) { <option [ngValue]="theme">{{t[theme]}}</option> }</select></label>
+          <label>{{t.full}} <select [(ngModel)]="draft.style">@for (style of styles; track style) { <option [ngValue]="style">{{t[style]}}</option> }</select></label>
+          <label>{{t.keepAwake}} <input type="checkbox" [(ngModel)]="draft.screenOn"></label>
+          <label>{{t.circle}} <input type="checkbox" [(ngModel)]="draft.gauge"></label>
+          <label>{{t.systemBrightness}} <input type="checkbox" [ngModel]="draft.brightness < 0" (ngModelChange)="draft.brightness = $event ? -1 : 0.35"></label>
+          @if (draft.brightness >= 0) { <label>{{t.brightness}} <input type="range" min="0.05" max="1" step="0.05" [(ngModel)]="draft.brightness"><span>{{draft.brightness * 100 | number:'1.0-0'}}%</span></label> }
+          <div class="band-settings"><h3>{{t.bands}}</h3><p class="note">{{t.bandHint}}</p><div class="multiple">
+            @for (index of bands; track index) { <input type="number" min="20" max="120" [(ngModel)]="draft.bands[index]" [attr.aria-label]="t.bands + ' ' + (index + 1)"> }
+          </div></div>
+        </section>
+        <section class="card settings-card"><h2>{{t.calibTitle}}</h2><p class="note">{{t.calibHelp}}</p>
+          <label>{{t.offset}} <input type="number" min="-60" max="60" step="0.1" [(ngModel)]="draft.offset"></label>
+          <label>{{t.confirmCalib}} <input type="checkbox" [(ngModel)]="draft.calibrated"></label>
+          <button type="button" class="text-action" (click)="draft.offset = 0; draft.calibrated = false">{{t.clearCalib}}</button>
+        </section>
+        <button type="button" class="primary apply" [disabled]="loading" (click)="save()">{{t.apply}}</button>
+        @if (message) { <p class="feedback" role="status">{{message}}</p> }
+        <a class="card settings-card pro-link" routerLink="/pages/tabs/settings"><div><h2>{{t.proSettings}}</h2><p class="note">{{t.proSettingsText}}</p></div><ion-icon name="chevron-forward" /></a>
+        <p class="note version">{{t.version}}</p>
+      }
+    }
+  </main>
+</ion-content>
+
+<ng-template #runControls>
+  <div class="run-controls">
+    @if (active) {
+      <button type="button" class="primary" [disabled]="busy" (click)="command(monitor.plugin.stop)"><ion-icon name="stop-outline" />{{t.stop}}</button>
+      <button type="button" class="secondary run-alt" [disabled]="busy || state.status === 'starting'" (click)="command(state.status === 'paused' ? monitor.plugin.resume : monitor.plugin.pause)"><ion-icon [name]="state.status === 'paused' ? 'play-outline' : 'pause-outline'" />{{state.status === 'paused' ? t.resume : t.pause}}</button>
+    } @else {
+      <button type="button" class="primary" [disabled]="busy || loading" (click)="start()"><ion-icon name="play-outline" />{{t.start}}</button>
+    }
+  </div>
+</ng-template>
