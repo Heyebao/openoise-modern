@@ -35,6 +35,7 @@ npm ci
 
 ## 验证与版权
 
+- 模拟器截图（使用合成音频） [实时页](screenshots/modern/live-zh.png) · [横屏红绿灯报警](screenshots/modern/game-alert-zh.png)
 - [测试报告](TEST_REPORT.md) · [开发进度](PROGRESS.md) · [更新记录](CHANGELOG.md)
 - 上游基线为 [Arpa Piemonte OpeNoise Meter 3.3.0](https://github.com/Arpapiemonte/openoise-meter/tree/tag_openoise_3.3.0)，提交 `89f49e4`。这是能从公开仓库核对并构建的版本。
 - 原作者见 [AUTHORS](AUTHORS)，原项目说明见 [README.upstream.md](README.upstream.md)，源代码按 [GPL-3.0](LICENSE) 提供。
